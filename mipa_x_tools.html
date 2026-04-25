@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MIPA X Tools — Kalkulator, Flashcard & Simulasi</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* =============================================
+   MIPA X TOOLS
+   Aplikasi 2: Kalkulator, Flashcard, Rumus, Simulasi
+   ============================================= */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0a0a0f;
+  --surface: #13131a;
+  --surface2: #1c1c28;
+  --surface3: #242433;
+  --accent1: #7c3aed;
+  --accent2: #06b6d4;
+  --text: #f1f0f8;
+  --muted: #9898b8;
+  --border: rgba(255,255,255,0.08);
+  --success: rgba(16,185,129,0.15);
+  --success-border: #10b981;
+  --danger: rgba(239,68,68,0.15);
+  --danger-border: #ef4444;
+}
+
+body { background: var(--bg); color: var(--text); font-family: 'Space Grotesk', sans-serif; min-height: 100vh; }
+
+/* ---- Header ---- */
+.header { text-align: center; padding: 2rem 1rem 1rem; }
+.logo   { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800;
+          background: linear-gradient(135deg, #10b981, #06b6d4);
+          -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.subtitle { font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
+
+/* ---- Navigasi tab ---- */
+.tabs { display: flex; max-width: 720px; margin: 0 auto; border-bottom: 1px solid var(--border); padding: 0 1rem; }
+.tab  { flex: 1; text-align: center; padding: 0.6rem 0.4rem; font-size: 0.78rem; font-weight: 500;
+        cursor: pointer; color: var(--muted); background: none; border: none;
+        border-bottom: 2px solid transparent; transition: all 0.2s; position: relative; bottom: -1px; }
+.tab.active { color: var(--text); border-bottom: 2px solid var(--accent2); }
+
+/* ---- Konten ---- */
+.content { max-width: 720px; margin: 0 auto; padding: 1.5rem 1rem; }
+.section { display: none; }
+.section.active { display: block; }
+
+/* ---- Kartu ---- */
+.card    { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.25rem; margin-bottom: 1rem; }
+.card-sm { background: var(--surface2); border-radius: 10px; padding: 0.75rem 1rem; margin-bottom: 0.75rem; }
+
+/* ---- Form inputs ---- */
+.row   { display: flex; gap: 12px; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; }
+.lbl   { font-size: 0.8rem; color: var(--muted); min-width: 160px; }
+input[type="number"], input[type="text"], select, textarea {
+  padding: 0.4rem 0.75rem; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface2); color: var(--text); font-size: 0.85rem;
+  font-family: 'Space Grotesk', sans-serif; width: 130px; }
+input[type="text"] { width: 80px; }
+textarea { width: 100%; resize: vertical; height: 60px; }
+
+/* ---- Hasil kalkulasi ---- */
+.result { background: var(--surface2); border-radius: 10px; padding: 0.75rem 1rem; margin-top: 0.75rem;
+          font-size: 0.85rem; line-height: 1.7; color: var(--muted); }
+.result strong { color: var(--text); }
+.formula { display: block; background: var(--surface3); border-radius: 8px; padding: 0.5rem 0.75rem;
+           font-family: monospace; font-size: 0.85rem; color: var(--accent2); margin: 0.4rem 0; text-align: center; }
+
+/* ---- Tombol ---- */
+.btn        { padding: 0.5rem 1.25rem; border-radius: 10px; font-size: 0.85rem; font-weight: 500;
+              cursor: pointer; transition: all 0.2s; border: 1px solid var(--border); font-family: 'Space Grotesk', sans-serif; }
+.btn:hover  { background: var(--surface2); }
+.btn-accent { background: var(--accent1); border-color: var(--accent1); color: #fff; }
+.btn-accent:hover { opacity: 0.85; }
+.btn-cyan   { background: var(--accent2); border-color: var(--accent2); color: #000; }
+.btn-cyan:hover { opacity: 0.85; }
+
+/* ---- Sub-tab ---- */
+.subtabs { display: flex; gap: 0.4rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.stab    { padding: 0.35rem 0.85rem; border-radius: 99px; font-size: 0.75rem; font-weight: 500;
+           cursor: pointer; background: var(--surface2); border: 1px solid var(--border); color: var(--muted); transition: all 0.2s; }
+.stab.active { background: var(--accent1); border-color: var(--accent1); color: #fff; }
+
+/* ---- Statistik kartu ---- */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 1rem; }
+.stat-card { background: var(--surface2); border-radius: 10px; padding: 0.75rem; }
+.stat-lbl  { font-size: 0.7rem; color: var(--muted); }
+.stat-num  { font-size: 1.3rem; font-weight: 600; margin-top: 2px; color: var(--text); }
+
+/* ---- Flashcard ---- */
+.flashcard   { min-height: 160px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+               padding: 1.75rem; text-align: center; cursor: pointer; transition: all 0.25s;
+               display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; }
+.flashcard:hover { border-color: rgba(255,255,255,0.15); background: var(--surface2); }
+.fc-q        { font-size: 1rem; font-weight: 500; line-height: 1.6; }
+.fc-a        { font-size: 0.875rem; color: var(--muted); line-height: 1.7; display: none; }
+.fc-hint     { font-size: 0.75rem; color: var(--muted); opacity: 0.6; }
+.progress    { background: var(--surface2); border-radius: 99px; height: 5px; margin: 0.5rem 0; }
+.progress-fill { height: 5px; border-radius: 99px; background: var(--accent2); transition: width 0.4s; }
+
+/* ---- Tabel rumus ---- */
+.tbl     { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 0.5rem; }
+.tbl th  { font-weight: 500; text-align: left; padding: 6px 8px;
+           border-bottom: 1px solid var(--border); color: var(--muted); font-size: 0.72rem; }
+.tbl td  { padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+
+/* ---- Soal ujian ---- */
+.ujian-opt { display: block; width: 100%; text-align: left; padding: 0.6rem 1rem; margin-bottom: 6px;
+             border-radius: 8px; border: 1px solid var(--border); background: var(--surface2);
+             color: var(--text); font-size: 0.85rem; cursor: pointer; font-family: 'Space Grotesk', sans-serif; transition: all 0.15s; }
+.ujian-opt:hover    { border-color: rgba(255,255,255,0.2); }
+.ujian-opt.correct  { background: var(--success); border-color: var(--success-border); color: #6ee7b7; }
+.ujian-opt.wrong    { background: var(--danger);  border-color: var(--danger-border);  color: #fca5a5; }
+.ujian-explain { font-size: 0.8rem; color: var(--muted); background: var(--surface3);
+                 border-radius: 8px; padding: 0.75rem; margin-top: 0.5rem; line-height: 1.6; display: none; }
+
+/* ---- Badge mapel ---- */
+.badge     { display: inline-block; font-size: 0.7rem; padding: 2px 8px; border-radius: 99px; font-weight: 500; margin-bottom: 0.5rem; }
+.badge-mat { background: #7c3aed25; color: #a78bfa; }
+.badge-fis { background: #06b6d425; color: #67e8f9; }
+.badge-kim { background: #10b98125; color: #6ee7b7; }
+.badge-bio { background: #f59e0b25; color: #fcd34d; }
+
+/* ---- Tips ---- */
+.tip { font-size: 0.78rem; color: var(--muted); background: var(--surface2); border-radius: 10px;
+       padding: 0.6rem 0.875rem; margin-top: 0.75rem; line-height: 1.6; }
+
+/* ---- Heading dalam kartu ---- */
+.card h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.75rem; }
+.card p  { font-size: 0.82rem; color: var(--muted); line-height: 1.6; margin-bottom: 0.5rem; }
+
+/* ---- Responsif ---- */
+@media (max-width: 500px) {
+  .stat-grid { grid-template-columns: 1fr 1fr; }
+  .lbl { min-width: 120px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">⚙ MIPA X TOOLS</div>
+  <div class="subtitle">Kalkulator · Flashcard · Ringkasan Rumus · Simulasi Ujian</div>
+</div>
+
+<!-- Tab navigasi -->
+<div class="tabs">
+  <button class="tab active" onclick="sw('kalk',this)">🔢 Kalkulator</button>
+  <button class="tab" onclick="sw('flash',this)">🃏 Flashcard</button>
+  <button class="tab" onclick="sw('rumus',this)">📋 Rumus</button>
+  <button class="tab" onclick="sw('ujian',this)">🎯 Simulasi</button>
+</div>
+
+<div class="content">
+
+  <!-- ===== KALKULATOR ===== -->
+  <div id="sec-kalk" class="section active">
+
+    <!-- Sub-tab kalkulator -->
+    <div class="subtabs">
+      <button class="stab active" onclick="showCalc('mat',this)">📐 Matematika</button>
+      <button class="stab" onclick="showCalc('fis',this)">⚡ Fisika</button>
+      <button class="stab" onclick="showCalc('kim',this)">🧪 Kimia</button>
+      <button class="stab" onclick="showCalc('stat',this)">📊 Statistika</button>
+    </div>
+
+    <!-- Kalkulator Matematika -->
+    <div id="calc-mat">
+      <div class="card">
+        <h3>Persamaan Kuadrat</h3>
+        <span class="formula">ax² + bx + c = 0 &nbsp;→&nbsp; x = (−b ± √D) / 2a</span>
+        <div class="row"><span class="lbl">Koefisien a</span><input type="number" id="qa" value="1"></div>
+        <div class="row"><span class="lbl">Koefisien b</span><input type="number" id="qb" value="-5"></div>
+        <div class="row"><span class="lbl">Konstanta c</span><input type="number" id="qc" value="6"></div>
+        <button class="btn btn-accent" onclick="calcKuadrat()">Hitung →</button>
+        <div class="result" id="r-kuadrat">Masukkan nilai a, b, c lalu klik Hitung.</div>
+      </div>
+      <div class="card">
+        <h3>Barisan Aritmatika</h3>
+        <span class="formula">Uₙ = a + (n−1)b &nbsp;|&nbsp; Sₙ = n/2 × (2a + (n−1)b)</span>
+        <div class="row"><span class="lbl">Suku pertama (a)</span><input type="number" id="ba" value="3"></div>
+        <div class="row"><span class="lbl">Beda (b)</span><input type="number" id="bb" value="4"></div>
+        <div class="row"><span class="lbl">Suku ke- (n)</span><input type="number" id="bn" value="10" min="1"></div>
+        <button class="btn btn-accent" onclick="calcBarisan()">Hitung →</button>
+        <div class="result" id="r-barisan">Masukkan a, b, n lalu klik Hitung.</div>
+      </div>
+      <div class="card">
+        <h3>Barisan Geometri</h3>
+        <span class="formula">Uₙ = a × rⁿ⁻¹ &nbsp;|&nbsp; S∞ = a/(1−r) jika |r| &lt; 1</span>
+        <div class="row"><span class="lbl">Suku pertama (a)</span><input type="number" id="ga" value="2"></div>
+        <div class="row"><span class="lbl">Rasio (r)</span><input type="number" id="gr" value="3" step="0.1"></div>
+        <div class="row"><span class="lbl">Suku ke- (n)</span><input type="number" id="gn" value="5" min="1"></div>
+        <button class="btn btn-accent" onclick="calcGeometri()">Hitung →</button>
+        <div class="result" id="r-geometri">Masukkan a, r, n lalu klik Hitung.</div>
+      </div>
+    </div>
+
+    <!-- Kalkulator Fisika -->
+    <div id="calc-fis" style="display:none">
+      <div class="subtabs">
+        <button class="stab active" onclick="showSubFis('w',this)">Usaha</button>
+        <button class="stab" onclick="showSubFis('ek',this)">En. Kinetik</button>
+        <button class="stab" onclick="showSubFis('ep',this)">En. Potensial</button>
+        <button class="stab" onclick="showSubFis('js',this)">Jangka Sorong</button>
+      </div>
+      <div id="fis-w" class="card">
+        <h3>Kalkulator Usaha</h3>
+        <span class="formula">W = F × s × cos θ</span>
+        <div class="row"><span class="lbl">Gaya F (Newton)</span><input type="number" id="wF" value="50"></div>
+        <div class="row"><span class="lbl">Jarak s (meter)</span><input type="number" id="wS" value="10"></div>
+        <div class="row"><span class="lbl">Sudut θ (derajat)</span><input type="number" id="wT" value="60" min="0" max="90"></div>
+        <button class="btn btn-accent" onclick="calcUsaha()">Hitung →</button>
+        <div class="result" id="r-w">—</div>
+      </div>
+      <div id="fis-ek" class="card" style="display:none">
+        <h3>Energi Kinetik</h3>
+        <span class="formula">Ek = ½ × m × v²</span>
+        <div class="row"><span class="lbl">Massa m (kg)</span><input type="number" id="ekM" value="3"></div>
+        <div class="row"><span class="lbl">Kecepatan v (m/s)</span><input type="number" id="ekV" value="4"></div>
+        <button class="btn btn-accent" onclick="calcEk()">Hitung →</button>
+        <div class="result" id="r-ek">—</div>
+      </div>
+      <div id="fis-ep" class="card" style="display:none">
+        <h3>Energi Potensial Gravitasi</h3>
+        <span class="formula">Ep = m × g × h</span>
+        <div class="row"><span class="lbl">Massa m (kg)</span><input type="number" id="epM" value="5"></div>
+        <div class="row"><span class="lbl">g (m/s²)</span><input type="number" id="epG" value="9.8" step="0.1"></div>
+        <div class="row"><span class="lbl">Tinggi h (m)</span><input type="number" id="epH" value="10"></div>
+        <button class="btn btn-accent" onclick="calcEp()">Hitung →</button>
+        <div class="result" id="r-ep">—</div>
+      </div>
+      <div id="fis-js" class="card" style="display:none">
+        <h3>Pembaca Jangka Sorong</h3>
+        <p>Ketelitian jangka sorong = 0,1 mm = 0,01 cm</p>
+        <span class="formula">Hasil = Skala Utama + (Skala Nonius × 0,01) cm</span>
+        <div class="row"><span class="lbl">Skala Utama (cm)</span><input type="number" id="jsSU" value="3.2" step="0.1"></div>
+        <div class="row"><span class="lbl">Skala Nonius (0–9)</span><input type="number" id="jsSN" value="5" min="0" max="9"></div>
+        <button class="btn btn-accent" onclick="calcJS()">Baca →</button>
+        <div class="result" id="r-js">—</div>
+      </div>
+    </div>
+
+    <!-- Kalkulator Kimia -->
+    <div id="calc-kim" style="display:none">
+      <div class="card">
+        <h3>Cek Hukum Lavoisier (Kekekalan Massa)</h3>
+        <span class="formula">Massa reaktan = Massa produk</span>
+        <div class="row"><span class="lbl">Total massa reaktan (g)</span><input type="number" id="lavR" value="36"></div>
+        <div class="row"><span class="lbl">Total massa produk (g)</span><input type="number" id="lavP" value="36"></div>
+        <button class="btn btn-accent" onclick="calcLav()">Cek →</button>
+        <div class="result" id="r-lav">—</div>
+      </div>
+      <div class="card">
+        <h3>Rumus Senyawa (Sistem Silang Muatan)</h3>
+        <p>Masukkan kation dan anion untuk mendapatkan rumus kimia senyawa.</p>
+        <div class="row"><span class="lbl">Simbol kation</span><input type="text" id="katS" value="Al" style="width:70px"></div>
+        <div class="row"><span class="lbl">Muatan kation (+)</span><input type="number" id="katM" value="3" min="1" max="4"></div>
+        <div class="row"><span class="lbl">Simbol anion</span><input type="text" id="aniS" value="O" style="width:70px"></div>
+        <div class="row"><span class="lbl">Muatan anion (−)</span><input type="number" id="aniM" value="2" min="1" max="4"></div>
+        <button class="btn btn-accent" onclick="calcSilang()">Hitung Rumus →</button>
+        <div class="result" id="r-silang">—</div>
+      </div>
+    </div>
+
+    <!-- Kalkulator Statistika -->
+    <div id="calc-stat" style="display:none">
+      <div class="card">
+        <h3>Statistika Deskriptif — Data Tunggal</h3>
+        <p>Masukkan data dipisahkan koma. Contoh: <code style="font-size:0.8rem;color:var(--accent2)">70, 75, 80, 85, 90</code></p>
+        <textarea id="statData">70, 75, 80, 85, 90, 95, 88</textarea>
+        <br><br>
+        <button class="btn btn-accent" onclick="calcStat()">Hitung Statistika →</button>
+        <div id="r-stat" style="display:none">
+          <div class="stat-grid">
+            <div class="stat-card"><div class="stat-lbl">Mean</div><div class="stat-num" id="st-mean">—</div></div>
+            <div class="stat-card"><div class="stat-lbl">Median</div><div class="stat-num" id="st-med">—</div></div>
+            <div class="stat-card"><div class="stat-lbl">Modus</div><div class="stat-num" id="st-mod">—</div></div>
+            <div class="stat-card"><div class="stat-lbl">Jangkauan</div><div class="stat-num" id="st-rng">—</div></div>
+            <div class="stat-card"><div class="stat-lbl">Min</div><div class="stat-num" id="st-min">—</div></div>
+            <div class="stat-card"><div class="stat-lbl">Maks</div><div class="stat-num" id="st-max">—</div></div>
+          </div>
+          <div class="card-sm" style="margin-top:0.75rem">
+            <div style="font-size:0.7rem;color:var(--muted);margin-bottom:0.25rem">Data terurut (dari kecil ke besar)</div>
+            <div style="font-size:0.82rem;font-family:monospace;color:var(--text)" id="st-sorted">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /kalk -->
+
+  <!-- ===== FLASHCARD ===== -->
+  <div id="sec-flash" class="section">
+    <div class="subtabs">
+      <button class="stab active" onclick="loadFC('mat',this)">📐 Matematika</button>
+      <button class="stab" onclick="loadFC('fis',this)">⚡ Fisika</button>
+      <button class="stab" onclick="loadFC('kim',this)">🧪 Kimia</button>
+      <button class="stab" onclick="loadFC('bio',this)">🌿 Biologi</button>
+    </div>
+    <div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.75rem">
+      Kartu <span id="fc-cur">1</span> dari <span id="fc-tot">8</span>
+      <div class="progress"><div class="progress-fill" id="fc-prog" style="width:12.5%"></div></div>
+    </div>
+    <div class="flashcard" id="flashcard" onclick="flipFC()">
+      <div class="fc-q" id="fc-q">Memuat flashcard...</div>
+      <div class="fc-a" id="fc-a"></div>
+      <div class="fc-hint" id="fc-hint">Klik untuk lihat jawaban</div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:0.75rem;justify-content:center">
+      <button class="btn" onclick="prevFC()">‹ Sebelumnya</button>
+      <button class="btn btn-cyan" onclick="nextFC()">Selanjutnya ›</button>
+    </div>
+    <div class="tip">💡 Klik kartu untuk lihat/sembunyikan jawaban. Latih minimal 10 menit setiap hari untuk hafalan kuat!</div>
+  </div>
+
+  <!-- ===== RINGKASAN RUMUS ===== -->
+  <div id="sec-rumus" class="section">
+    <div class="subtabs">
+      <button class="stab active" onclick="showRumus('mat',this)">📐 Matematika</button>
+      <button class="stab" onclick="showRumus('fis',this)">⚡ Fisika</button>
+      <button class="stab" onclick="showRumus('kim',this)">🧪 Kimia</button>
+      <button class="stab" onclick="showRumus('bio',this)">🌿 Biologi</button>
+    </div>
+    <div id="rumus-content"></div>
+  </div>
+
+  <!-- ===== SIMULASI UJIAN ===== -->
+  <div id="sec-ujian" class="section">
+    <div id="ujian-home">
+      <div class="card">
+        <h3>Simulasi PTS / PAT — MIPA Kelas X</h3>
+        <p style="margin-bottom:1rem">12 soal campuran dari Matematika, Fisika, Kimia, dan Biologi — persis seperti ujian nyata. Setiap soal ada penjelasannya.</p>
+        <div class="stat-grid" style="margin-bottom:1rem">
+          <div class="stat-card"><div class="stat-lbl">Total soal</div><div class="stat-num">12</div></div>
+          <div class="stat-card"><div class="stat-lbl">Mata pelajaran</div><div class="stat-num">4</div></div>
+          <div class="stat-card"><div class="stat-lbl">Mode</div><div class="stat-num" style="font-size:1rem">Santai</div></div>
+        </div>
+        <button class="btn btn-accent" onclick="startUjian()">Mulai Ujian →</button>
+      </div>
+    </div>
+    <div id="ujian-soal" style="display:none"></div>
+  </div>
+
+</div><!-- /content -->
+
+<script>
+/* ================================================
+   DATA FLASHCARD
+   ================================================ */
+const fcData = {
+  mat: [
+    { q:'Apa sifat aᵐ × aⁿ?', a:'aᵐ × aⁿ = aᵐ⁺ⁿ  (basis sama → jumlahkan eksponen)' },
+    { q:'Rumus diskriminan persamaan kuadrat?', a:'D = b² − 4ac.\n D>0 → 2 akar real berbeda\nD=0 → akar kembar\nD<0 → tidak ada akar real' },
+    { q:'Sifat log: ᵃlog(m×n) = ?', a:'ᵃlog(m×n) = ᵃlog m + ᵃlog n\n(perkalian → penjumlahan log)' },
+    { q:'Rumus suku ke-n barisan geometri?', a:'Uₙ = a × rⁿ⁻¹\na = suku pertama, r = rasio' },
+    { q:'Deret geometri tak hingga, S∞ = ?', a:'S∞ = a / (1 − r)\nSyarat: |r| < 1' },
+    { q:'Cara eliminasi pada SPLDV?', a:'Samakan koefisien salah satu variabel (kalikan persamaan), lalu kurangi atau tambahkan kedua persamaan agar variabel itu hilang.' },
+    { q:'Apa itu modus dalam statistika?', a:'Modus = nilai yang paling sering muncul dalam sekumpulan data.' },
+    { q:'Rumus median data kelompok?', a:'Me = tb + ((n/2 − F) / f) × p\ntb=tepi bawah, F=frek kumulatif sebelum kelas median, f=frek kelas median, p=panjang kelas' }
+  ],
+  fis: [
+    { q:'Sebutkan 7 besaran pokok SI!', a:'Panjang (m), Massa (kg), Waktu (s), Suhu (K), Arus listrik (A), Intensitas cahaya (cd), Jumlah zat (mol)' },
+    { q:'Rumus usaha (W)?', a:'W = F · s · cos θ\nF=gaya(N), s=perpindahan(m), θ=sudut gaya terhadap perpindahan. Satuan: Joule (J)' },
+    { q:'Perbedaan siklus litik dan lisogenik?', a:'Litik: virus langsung bereproduksi → sel inang hancur/lisis.\nLisogenik: DNA virus menyatu dengan DNA inang, sel tidak langsung hancur.' },
+    { q:'Gas yang menipiskan ozon?', a:'CFC (Chlorofluorocarbon) dari AC, kulkas, dan hairspray. CFC bereaksi dengan O₃ di stratosfer.' },
+    { q:'Rumus energi mekanik?', a:'Em = Ek + Ep = ½mv² + mgh\nEm bersifat kekal jika tidak ada gaya luar (gesek, dll).' },
+    { q:'Ketelitian mikrometer sekrup?', a:'0,01 mm. Lebih teliti 10× dari jangka sorong (0,1 mm).' },
+    { q:'Cara baca jangka sorong?', a:'Hasil = Skala Utama + (Skala Nonius × 0,01) cm\nContoh: SU=3,2 + SN=5 → 3,2+(5×0,01) = 3,25 cm' },
+    { q:'Apa itu pemanasan global?', a:'Meningkatnya suhu rata-rata bumi akibat efek rumah kaca yang diperkuat gas-gas seperti CO₂, CH₄, dan CFC dari aktivitas manusia.' }
+  ],
+  kim: [
+    { q:'Cara memberi nama senyawa biner ionik?', a:'Nama kation + nama anion + akhiran -ida.\nJika logam transisi, tambah angka romawi (muatan).\nContoh: FeCl₂ = besi(II) klorida' },
+    { q:'Rumus kimia besi(III) oksida?', a:'Fe₂O₃. Fe³⁺ dan O²⁻. Silang muatan: indeks Fe=2, indeks O=3.' },
+    { q:'Bunyi Hukum Lavoisier?', a:'Massa zat sebelum dan sesudah reaksi adalah sama. Massa reaktan = massa produk.' },
+    { q:'Apa itu senyawa poliatom?', a:'Senyawa yang anionnya terdiri dari lebih dari 1 jenis unsur.\nContoh: SO₄²⁻(sulfat), NO₃⁻(nitrat), CO₃²⁻(karbonat), OH⁻(hidroksida), PO₄³⁻(fosfat)' },
+    { q:'Nama senyawa Na₂SO₄?', a:'Natrium sulfat. Na⁺=natrium, SO₄²⁻=sulfat. Tidak perlu angka romawi karena Na golongan IA (muatan selalu +1).' },
+    { q:'Prinsip utama kimia hijau?', a:'1) Cegah limbah\n2) Efisiensi energi\n3) Bahan baku terbarukan\n4) Produk aman bagi lingkungan dan manusia' },
+    { q:'Apa itu nanomaterial?', a:'Material berukuran 1–100 nanometer (nm). Memiliki sifat unik karena luas permukaannya sangat besar. Aplikasi: nanomedicine, sel surya, pelapisan anti-bakteri.' },
+    { q:'Bunyi Hukum Proust?', a:'Perbandingan massa unsur-unsur dalam senyawa murni selalu tetap, tidak bergantung cara pembuatannya.\nContoh: H₂O selalu H:O = 1:8 (massa).' }
+  ],
+  bio: [
+    { q:'3 tingkat keanekaragaman hayati?', a:'1) Gen: variasi dalam satu spesies\n2) Spesies: variasi antar spesies berbeda\n3) Ekosistem: variasi antar ekosistem (hutan, laut, padang)' },
+    { q:'In situ vs ex situ?', a:'In situ = di habitat asli. Contoh: cagar alam, taman nasional.\nEx situ = di luar habitat. Contoh: kebun binatang, kebun raya, bank gen.' },
+    { q:'Ciri virus yang membedakannya dari sel?', a:'Aseluler (bukan sel), ukuran 20–300 nm, hanya bereproduksi di sel inang, mengandung DNA atau RNA saja (tidak keduanya), tidak punya ribosom/mitokondria.' },
+    { q:'Apa yang dimaksud rantai makanan?', a:'Urutan pemindahan energi dari satu organisme ke organisme lain.\nContoh: Rumput → Belalang → Katak → Ular → Elang' },
+    { q:'3R dalam lingkungan hidup?', a:'Reduce (mengurangi pemakaian), Reuse (memakai ulang), Recycle (mendaur ulang).\nTujuan: mengurangi sampah dan menjaga kelestarian lingkungan.' },
+    { q:'Perbedaan perubahan fisika dan kimia?', a:'Fisika: wujud berubah tapi komposisi zat tetap. Contoh: es mencair.\nKimia: terbentuk zat baru yang sifatnya berbeda. Contoh: besi berkarat, kertas terbakar.' },
+    { q:'Komponen biotik dan abiotik ekosistem?', a:'Biotik: produsen (tumbuhan), konsumen (hewan), dekomposer (bakteri, jamur).\nAbiotik: air, udara, tanah, suhu, cahaya matahari.' },
+    { q:'Penyebab menipisnya lapisan ozon?', a:'Gas CFC (dari AC, kulkas, hairspray) naik ke stratosfer dan bereaksi dengan molekul O₃ (ozon), sehingga lapisan ozon menipis dan berlubang.' }
+  ]
+};
+
+/* ================================================
+   DATA RUMUS
+   ================================================ */
+const rumusData = {
+  mat: `
+    <div class="card">
+      <h3>Eksponen</h3>
+      <span class="formula">aᵐ × aⁿ = aᵐ⁺ⁿ</span>
+      <span class="formula">aᵐ ÷ aⁿ = aᵐ⁻ⁿ</span>
+      <span class="formula">(aᵐ)ⁿ = aᵐⁿ</span>
+      <span class="formula">a⁰ = 1  |  a⁻ⁿ = 1/aⁿ  |  a^(1/n) = ⁿ√a</span>
+    </div>
+    <div class="card">
+      <h3>Logaritma</h3>
+      <span class="formula">ᵃlog(mn) = ᵃlog m + ᵃlog n</span>
+      <span class="formula">ᵃlog(m/n) = ᵃlog m − ᵃlog n</span>
+      <span class="formula">ᵃlog mⁿ = n × ᵃlog m</span>
+      <span class="formula">ᵃlog b = log b / log a  (perubahan basis)</span>
+    </div>
+    <div class="card">
+      <h3>Persamaan Kuadrat</h3>
+      <span class="formula">ax² + bx + c = 0</span>
+      <span class="formula">x = (−b ± √(b²−4ac)) / 2a</span>
+      <span class="formula">D = b²−4ac  |  x₁+x₂ = −b/a  |  x₁×x₂ = c/a</span>
+    </div>
+    <div class="card">
+      <h3>Barisan & Deret</h3>
+      <span class="formula">Aritmatika: Uₙ = a+(n−1)b  |  Sₙ = n/2(2a+(n−1)b)</span>
+      <span class="formula">Geometri: Uₙ = a·rⁿ⁻¹  |  Sₙ = a(rⁿ−1)/(r−1)</span>
+      <span class="formula">S∞ = a/(1−r) untuk |r| < 1</span>
+    </div>
+    <div class="card">
+      <h3>Statistika</h3>
+      <span class="formula">Mean: x̄ = Σx/n  (tunggal)  |  x̄ = Σ(fi·xi)/Σfi  (kelompok)</span>
+      <span class="formula">Median kelompok: Me = tb + ((n/2−F)/f)×p</span>
+      <span class="formula">Modus kelompok: Mo = tb + (d₁/(d₁+d₂))×p</span>
+    </div>`,
+  fis: `
+    <div class="card">
+      <h3>Besaran Pokok & Dimensi</h3>
+      <table class="tbl">
+        <tr><th>Besaran</th><th>Satuan</th><th>Dimensi</th></tr>
+        <tr><td>Panjang</td><td>meter (m)</td><td>L</td></tr>
+        <tr><td>Massa</td><td>kilogram (kg)</td><td>M</td></tr>
+        <tr><td>Waktu</td><td>sekon (s)</td><td>T</td></tr>
+        <tr><td>Suhu</td><td>Kelvin (K)</td><td>θ</td></tr>
+        <tr><td>Arus</td><td>Ampere (A)</td><td>I</td></tr>
+      </table>
+      <span class="formula">[kecepatan] = LT⁻¹  |  [percepatan] = LT⁻²</span>
+      <span class="formula">[gaya] = MLT⁻²  |  [energi] = ML²T⁻²  |  [tekanan] = ML⁻¹T⁻²</span>
+    </div>
+    <div class="card">
+      <h3>Usaha & Energi</h3>
+      <span class="formula">W = F · s · cos θ  (Joule)</span>
+      <span class="formula">Ek = ½mv²  |  Ep = mgh  |  Ep pegas = ½kx²</span>
+      <span class="formula">Em = Ek + Ep  (Hukum Kekekalan Energi Mekanik)</span>
+    </div>
+    <div class="card">
+      <h3>Pengukuran</h3>
+      <span class="formula">Jangka sorong: Hasil = SU + (SN × 0,01) cm  |  Ketelitian: 0,1 mm</span>
+      <span class="formula">Mikrometer sekrup: Hasil = SU + (SThimble × 0,01) mm  |  Ketelitian: 0,01 mm</span>
+    </div>`,
+  kim: `
+    <div class="card">
+      <h3>Hukum Dasar Kimia</h3>
+      <span class="formula">Lavoisier: massa reaktan = massa produk</span>
+      <span class="formula">Proust: perbandingan massa unsur dalam senyawa murni selalu tetap</span>
+      <span class="formula">Avogadro: Nₐ = 6,022 × 10²³  |  1 mol = 6,022 × 10²³ partikel</span>
+    </div>
+    <div class="card">
+      <h3>Tata Nama Senyawa</h3>
+      <span class="formula">Biner ionik: nama kation + nama anion + -ida</span>
+      <span class="formula">Logam transisi → tambahkan angka romawi (muatan)</span>
+      <span class="formula">Silang muatan → tukar muatan jadi indeks, sederhanakan FPB</span>
+    </div>
+    <div class="card">
+      <h3>Ion Poliatom Wajib Hafal</h3>
+      <table class="tbl">
+        <tr><th>Ion</th><th>Nama</th><th>Ion</th><th>Nama</th></tr>
+        <tr><td>SO₄²⁻</td><td>Sulfat</td><td>NO₃⁻</td><td>Nitrat</td></tr>
+        <tr><td>CO₃²⁻</td><td>Karbonat</td><td>OH⁻</td><td>Hidroksida</td></tr>
+        <tr><td>PO₄³⁻</td><td>Fosfat</td><td>CN⁻</td><td>Sianida</td></tr>
+        <tr><td>CH₃COO⁻</td><td>Asetat</td><td>NH₄⁺</td><td>Amonium</td></tr>
+        <tr><td>SO₃²⁻</td><td>Sulfit</td><td>NO₂⁻</td><td>Nitrit</td></tr>
+        <tr><td>MnO₄⁻</td><td>Permanganat</td><td>Cr₂O₇²⁻</td><td>Dikromat</td></tr>
+      </table>
+    </div>`,
+  bio: `
+    <div class="card">
+      <h3>Keanekaragaman Hayati</h3>
+      <span class="formula">Tingkat: Gen → Spesies → Ekosistem</span>
+      <span class="formula">Klasifikasi: Kingdom → Filum → Kelas → Ordo → Famili → Genus → Spesies</span>
+      <span class="formula">In situ: cagar alam, taman nasional  |  Ex situ: kebun binatang, bank gen</span>
+    </div>
+    <div class="card">
+      <h3>Virus</h3>
+      <span class="formula">Ukuran: 20–300 nm  |  Aseluler (bukan sel)</span>
+      <span class="formula">Siklus litik: replikasi virus → lisis sel inang</span>
+      <span class="formula">Siklus lisogenik: DNA virus terintegrasi → sel tidak langsung hancur</span>
+    </div>
+    <div class="card">
+      <h3>Ekosistem & Aliran Energi</h3>
+      <span class="formula">Rantai makanan: Produsen → Kons.I → Kons.II → Kons.III → Dekomposer</span>
+      <span class="formula">Hanya ±10% energi berpindah ke tingkat trofik berikutnya</span>
+      <span class="formula">3R: Reduce (kurangi) → Reuse (pakai ulang) → Recycle (daur ulang)</span>
+    </div>
+    <div class="card">
+      <h3>Perubahan Lingkungan</h3>
+      <span class="formula">Gas rumah kaca: CO₂, CH₄, N₂O, CFC, H₂O (uap)</span>
+      <span class="formula">Perusak ozon: CFC dari AC, kulkas, hairspray</span>
+      <span class="formula">Pembalakan liar = penebangan hutan tanpa izin (ilegal logging)</span>
+    </div>`
+};
+
+/* ================================================
+   DATA SOAL SIMULASI UJIAN
+   ================================================ */
+const ujianSoal = [
+  { mapel:'Matematika', q:'Nilai dari 3² × 3⁻¹ adalah...', opts:['3','9','1/3','27'], ans:0,
+    ex:'3² × 3⁻¹ = 3²⁺⁽⁻¹⁾ = 3¹ = 3. Sifat eksponen: perkalian basis sama → jumlahkan eksponen.' },
+  { mapel:'Kimia', q:'Nama senyawa CaCO₃ adalah...', opts:['Kalsium karbonat','Kalsium karbon trioksida','Kalsium(II) karbonat','Kalsium bikarbonat'], ans:0,
+    ex:'Ca²⁺ = kalsium, CO₃²⁻ = karbonat. Maka CaCO₃ = kalsium karbonat. Ca logam golongan IIA, tidak perlu angka romawi.' },
+  { mapel:'Fisika', q:'Bola 2 kg dilempar ke atas dengan v₀=10 m/s. Energi mekanik awalnya (g=10)...', opts:['100 J','200 J','120 J','50 J'], ans:0,
+    ex:'Em = Ek + Ep. Di posisi awal (h=0): Ep=0. Em = Ek = ½×2×10² = 100 J. Em kekal.' },
+  { mapel:'Biologi', q:'Reboisasi adalah upaya...', opts:['Menanam kembali hutan yang gundul','Menebang pohon secara selektif','Mengolah limbah hutan','Membakar hutan terkontrol'], ans:0,
+    ex:'Reboisasi = re (kembali) + boisasi (penghuatan). Artinya menanam kembali pohon di lahan yang telah gundul.' },
+  { mapel:'Matematika', q:'Suku ke-5 barisan geometri 2, 6, 18, ... adalah...', opts:['162','54','486','108'], ans:0,
+    ex:'a=2, r=3. U₅ = 2 × 3⁵⁻¹ = 2 × 81 = 162' },
+  { mapel:'Kimia', q:'8 gram H₂ + O₂ → H₂O. Massa H₂O yang dihasilkan... (Mr H₂=2, H₂O=18)', opts:['72 gram','36 gram','18 gram','9 gram'], ans:0,
+    ex:'mol H₂ = 8/2 = 4 mol. Perbandingan mol H₂:H₂O = 1:1, jadi mol H₂O = 4 mol. Massa = 4×18 = 72 gram.' },
+  { mapel:'Fisika', q:'Koper ditarik gaya 50 N pada sudut 60° sejauh 4 m. Usahanya...', opts:['100 J','200 J','173 J','50 J'], ans:0,
+    ex:'W = 50×4×cos60° = 200×0,5 = 100 J. cos60° = ½' },
+  { mapel:'Biologi', q:'Organisme pengurai sisa makhluk hidup menjadi zat anorganik disebut...', opts:['Dekomposer','Produsen','Konsumen','Predator'], ans:0,
+    ex:'Dekomposer (pengurai) seperti bakteri dan jamur menguraikan sisa organisme menjadi zat anorganik yang bisa dipakai produsen lagi.' },
+  { mapel:'Matematika', q:'Rata-rata 5 siswa = 80. Ditambah 1 siswa nilai 92. Rata-rata baru...', opts:['82','83','84','81'], ans:0,
+    ex:'Total lama = 5×80=400. Total baru = 400+92=492. Rata-rata baru = 492/6 = 82.' },
+  { mapel:'Kimia', q:'Perbandingan massa H:O dalam H₂O selalu 1:8. Ini sesuai Hukum...', opts:['Proust','Lavoisier','Dalton','Gay-Lussac'], ans:0,
+    ex:'Hukum Proust (perbandingan tetap): senyawa murni selalu mengandung unsur dengan perbandingan massa tetap.' },
+  { mapel:'Fisika', q:'Dimensi dari tekanan adalah...', opts:['ML⁻¹T⁻²','MLT⁻²','ML²T⁻²','M⁻¹LT²'], ans:0,
+    ex:'P = F/A. [F]=MLT⁻², [A]=L². [P] = MLT⁻²/L² = ML⁻¹T⁻².' },
+  { mapel:'Biologi', q:'Pada binomial nomenklatur Homo sapiens, "Homo" menunjukkan...', opts:['Genus','Spesies','Filum','Ordo'], ans:0,
+    ex:'Nama pertama (kapital) = genus. Nama kedua (huruf kecil) = spesies. Homo=genus, sapiens=spesies.' }
+];
+
+/* ================================================
+   FUNGSI TAB UTAMA
+   ================================================ */
+function sw(id, btn) {
+  ['kalk','flash','rumus','ujian'].forEach(s => {
+    document.getElementById('sec-'+s).classList.toggle('active', s === id);
+  });
+  document.querySelectorAll('.tabs .tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+/* ================================================
+   FUNGSI KALKULATOR
+   ================================================ */
+function showCalc(id, btn) {
+  ['mat','fis','kim','stat'].forEach(s => {
+    document.getElementById('calc-'+s).style.display = s === id ? 'block' : 'none';
+  });
+  document.querySelectorAll('#sec-kalk > .subtabs .stab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function showSubFis(id, btn) {
+  ['w','ek','ep','js'].forEach(s => {
+    document.getElementById('fis-'+s).style.display = s === id ? 'block' : 'none';
+  });
+  btn.parentElement.querySelectorAll('.stab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+
+function calcKuadrat() {
+  const a = +document.getElementById('qa').value,
+        b = +document.getElementById('qb').value,
+        c = +document.getElementById('qc').value;
+  const D = b*b - 4*a*c;
+  let html = `<strong>Diskriminan D = ${b}² − 4(${a})(${c}) = ${D}</strong><br><br>`;
+  if (D > 0) {
+    const x1 = (-b + Math.sqrt(D)) / (2*a), x2 = (-b - Math.sqrt(D)) / (2*a);
+    html += `D > 0 → <strong>Dua akar real berbeda</strong><br>x₁ = ${x1.toFixed(4)}<br>x₂ = ${x2.toFixed(4)}`;
+  } else if (D === 0) {
+    html += `D = 0 → <strong>Dua akar real sama (kembar)</strong><br>x₁ = x₂ = ${(-b/(2*a)).toFixed(4)}`;
+  } else {
+    html += `D < 0 → <strong>Tidak ada akar real</strong> (akar kompleks)`;
+  }
+  document.getElementById('r-kuadrat').innerHTML = html;
+}
+
+function calcBarisan() {
+  const a = +document.getElementById('ba').value,
+        b = +document.getElementById('bb').value,
+        n = +document.getElementById('bn').value;
+  const Un = a + (n-1)*b, Sn = n/2 * (2*a + (n-1)*b);
+  const preview = [1,2,3,4,5].map(i => a+(i-1)*b).join(', ');
+  document.getElementById('r-barisan').innerHTML =
+    `Suku ke-${n}: <strong>U${n} = ${Un}</strong><br>
+     Jumlah ${n} suku pertama: <strong>S${n} = ${Sn}</strong><br><br>
+     Beberapa suku awal: ${preview}, ...`;
+}
+
+function calcGeometri() {
+  const a = +document.getElementById('ga').value,
+        r = +document.getElementById('gr').value,
+        n = +document.getElementById('gn').value;
+  const Un = a * Math.pow(r, n-1);
+  let html = `Suku ke-${n}: <strong>U${n} = ${Un.toFixed(4)}</strong>`;
+  if (Math.abs(r) < 1) {
+    html += `<br>Deret tak hingga: <strong>S∞ = ${(a/(1-r)).toFixed(4)}</strong>`;
+  }
+  document.getElementById('r-geometri').innerHTML = html;
+}
+
+function calcUsaha() {
+  const F = +document.getElementById('wF').value,
+        s = +document.getElementById('wS').value,
+        t = +document.getElementById('wT').value;
+  const W = (F * s * Math.cos(t * Math.PI/180)).toFixed(2);
+  document.getElementById('r-w').innerHTML =
+    `W = ${F} × ${s} × cos(${t}°) = ${F} × ${s} × ${Math.cos(t*Math.PI/180).toFixed(3)}<br>
+     <strong>W = ${W} Joule</strong>`;
+}
+
+function calcEk() {
+  const m = +document.getElementById('ekM').value, v = +document.getElementById('ekV').value;
+  document.getElementById('r-ek').innerHTML =
+    `Ek = ½ × ${m} × ${v}² = ½ × ${m} × ${v*v}<br><strong>Ek = ${(0.5*m*v*v).toFixed(2)} Joule</strong>`;
+}
+
+function calcEp() {
+  const m = +document.getElementById('epM').value,
+        g = +document.getElementById('epG').value,
+        h = +document.getElementById('epH').value;
+  document.getElementById('r-ep').innerHTML =
+    `Ep = ${m} × ${g} × ${h}<br><strong>Ep = ${(m*g*h).toFixed(2)} Joule</strong>`;
+}
+
+function calcJS() {
+  const su = +document.getElementById('jsSU').value, sn = +document.getElementById('jsSN').value;
+  const res = (su + sn * 0.01).toFixed(2);
+  document.getElementById('r-js').innerHTML =
+    `Hasil = ${su} + (${sn} × 0,01) = ${su} + ${(sn*0.01).toFixed(2)}<br>
+     <strong>Hasil pengukuran = ${res} cm = ${(+res*10).toFixed(1)} mm</strong>`;
+}
+
+function calcLav() {
+  const r = +document.getElementById('lavR').value, p = +document.getElementById('lavP').value;
+  const sel = Math.abs(r - p);
+  document.getElementById('r-lav').innerHTML = sel < 0.001
+    ? `<strong>✓ Hukum Lavoisier terpenuhi!</strong><br>Massa reaktan = massa produk = ${r} gram`
+    : `<strong>✗ Tidak seimbang!</strong> Selisih = ${sel.toFixed(3)} gram. Cek kembali persamaanmu.`;
+}
+
+function calcSilang() {
+  const km = +document.getElementById('katM').value, am = +document.getElementById('aniM').value;
+  const ks = document.getElementById('katS').value.trim() || 'A';
+  const as = document.getElementById('aniS').value.trim() || 'B';
+  const g = gcd(km, am);
+  const ki = am/g, ai = km/g;
+  const rumus = (ki===1&&ai===1)?`${ks}${as}`:(ki===1?`${ks}${as}${ai}`:(ai===1?`${ks}${ki}${as}`:`${ks}${ki}${as}${ai}`));
+  document.getElementById('r-silang').innerHTML =
+    `Kation: ${ks}${km}⁺ (× ${ki}) &nbsp; Anion: ${as}${am}⁻ (× ${ai})<br>
+     <strong>Rumus senyawa: ${rumus}</strong><br>
+     Cek muatan: +${km*ki} + (−${am*ai}) = ${km*ki - am*ai} (harus = 0)`;
+}
+
+function calcStat() {
+  const raw = document.getElementById('statData').value;
+  const data = raw.split(',').map(x => parseFloat(x.trim())).filter(x => !isNaN(x)).sort((a,b) => a-b);
+  if (data.length < 2) { alert('Masukkan minimal 2 data!'); return; }
+  const n = data.length;
+  const mean = data.reduce((a,b) => a+b, 0) / n;
+  const med  = n%2===0 ? (data[n/2-1]+data[n/2])/2 : data[Math.floor(n/2)];
+  const freq = {};
+  data.forEach(x => { freq[x] = (freq[x]||0)+1; });
+  const maxF = Math.max(...Object.values(freq));
+  const mods = Object.keys(freq).filter(k => freq[k]===maxF).join(', ');
+  document.getElementById('st-mean').textContent = mean.toFixed(2);
+  document.getElementById('st-med').textContent  = med.toFixed(2);
+  document.getElementById('st-mod').textContent  = mods;
+  document.getElementById('st-rng').textContent  = (data[n-1]-data[0]).toFixed(2);
+  document.getElementById('st-min').textContent  = data[0];
+  document.getElementById('st-max').textContent  = data[n-1];
+  document.getElementById('st-sorted').textContent = data.join(', ');
+  document.getElementById('r-stat').style.display = 'block';
+}
+
+/* ================================================
+   FUNGSI FLASHCARD
+   ================================================ */
+let fcSub = 'mat', fcIdx = 0, fcFlipped = false;
+
+function loadFC(sub, btn) {
+  fcSub = sub; fcIdx = 0; fcFlipped = false;
+  document.querySelectorAll('#sec-flash .subtabs .stab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderFC();
+}
+
+function renderFC() {
+  const cards = fcData[fcSub];
+  document.getElementById('fc-tot').textContent = cards.length;
+  document.getElementById('fc-cur').textContent = fcIdx + 1;
+  document.getElementById('fc-prog').style.width = Math.round((fcIdx+1)/cards.length*100) + '%';
+  document.getElementById('fc-q').textContent    = cards[fcIdx].q;
+  document.getElementById('fc-a').textContent    = cards[fcIdx].a;
+  document.getElementById('fc-a').style.display  = 'none';
+  document.getElementById('fc-hint').textContent = 'Klik untuk lihat jawaban';
+  fcFlipped = false;
+}
+
+function flipFC() {
+  fcFlipped = !fcFlipped;
+  document.getElementById('fc-a').style.display  = fcFlipped ? 'block' : 'none';
+  document.getElementById('fc-hint').textContent = fcFlipped ? 'Klik untuk sembunyikan' : 'Klik untuk lihat jawaban';
+}
+
+function nextFC() { fcIdx = (fcIdx + 1) % fcData[fcSub].length; renderFC(); }
+function prevFC() { fcIdx = (fcIdx - 1 + fcData[fcSub].length) % fcData[fcSub].length; renderFC(); }
+
+/* ================================================
+   FUNGSI RINGKASAN RUMUS
+   ================================================ */
+function showRumus(sub, btn) {
+  document.querySelectorAll('#sec-rumus .subtabs .stab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('rumus-content').innerHTML = rumusData[sub];
+}
+
+/* ================================================
+   FUNGSI SIMULASI UJIAN
+   ================================================ */
+let ujianState = { answered: [], score: 0 };
+
+function startUjian() {
+  document.getElementById('ujian-home').style.display = 'none';
+  ujianState = { answered: new Array(ujianSoal.length).fill(false), score: 0 };
+  const box = document.getElementById('ujian-soal');
+  box.style.display = 'block';
+
+  let html = `<button class="btn" onclick="resetUjian()" style="margin-bottom:1rem">‹ Kembali</button>`;
+  ujianSoal.forEach((s, i) => {
+    const bc = s.mapel==='Matematika'?'badge-mat':s.mapel==='Fisika'?'badge-fis':s.mapel==='Kimia'?'badge-kim':'badge-bio';
+    html += `<div class="card" id="uq-${i}">
+      <span class="badge ${bc}">${s.mapel}</span>
+      <div style="font-size:0.875rem;font-weight:500;margin-bottom:0.75rem;line-height:1.6">${i+1}. ${s.q}</div>
+      <div>`;
+    s.opts.forEach((o, oi) => {
+      html += `<button class="ujian-opt" id="uopt${i}_${oi}" onclick="answerUjian(${i},${oi})">${String.fromCharCode(65+oi)}. ${o}</button>`;
+    });
+    html += `</div><div class="ujian-explain" id="uex-${i}">${s.ex}</div></div>`;
+  });
+
+  html += `<div id="ujian-score" style="display:none">
+    <div class="card" style="text-align:center">
+      <div style="font-size:2.5rem;font-weight:700;color:var(--accent2)" id="u-num">0/12</div>
+      <div style="font-size:0.8rem;color:var(--muted);margin-bottom:1rem">nilai ujian simulasimu</div>
+      <div style="font-size:0.9rem;margin-bottom:1.25rem" id="u-msg"></div>
+      <button class="btn btn-accent" onclick="startUjian()">Ulangi Ujian →</button>
+    </div>
+  </div>`;
+
+  box.innerHTML = html;
+}
+
+function answerUjian(qi, oi) {
+  if (ujianState.answered[qi]) return;
+  ujianState.answered[qi] = true;
+  const correct = ujianSoal[qi].ans;
+  ujianSoal[qi].opts.forEach((_, i) => {
+    const b = document.getElementById(`uopt${qi}_${i}`);
+    b.disabled = true;
+    if (i === correct) b.classList.add('correct');
+    else if (i === oi && oi !== correct) b.classList.add('wrong');
+  });
+  document.getElementById(`uex-${qi}`).style.display = 'block';
+  if (oi === correct) ujianState.score++;
+  if (ujianState.answered.every(a => a)) {
+    const s = ujianState.score, t = ujianSoal.length, pct = Math.round(s/t*100);
+    document.getElementById('ujian-score').style.display = 'block';
+    document.getElementById('u-num').textContent = `${s}/${t}`;
+    document.getElementById('u-msg').textContent =
+      pct >= 92 ? '🌟 Sempurna! Kamu pasti masuk MIPA XI!' :
+      pct >= 75 ? '💪 Bagus sekali! Tinggal poles yang salah.' :
+      pct >= 58 ? '📚 Cukup baik! Review materi yang keliru.' :
+                  '🔥 Semangat! Pelajari ulang dan coba lagi!';
+  }
+}
+
+function resetUjian() {
+  document.getElementById('ujian-home').style.display = 'block';
+  document.getElementById('ujian-soal').style.display = 'none';
+}
+
+/* ================================================
+   INISIALISASI
+   ================================================ */
+// Tampilkan flashcard awal
+renderFC();
+// Tampilkan rumus matematika
+showRumus('mat', document.querySelector('#sec-rumus .subtabs .stab'));
+</script>
+</body>
+</html>

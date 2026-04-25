@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0a0f;--surface:#13131a;--surface2:#1c1c28;--surface3:#242433;
+  --accent1:#7c3aed;--accent2:#06b6d4;--accent3:#f59e0b;--accent4:#10b981;
+  --text:#f1f0f8;--muted:#9898b8;--border:rgba(255,255,255,0.08);
+  --math:#7c3aed;--fisika:#06b6d4;--kimia:#10b981;--bio:#f59e0b;
+}
+body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* STARS BACKGROUND */
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.star{position:absolute;border-radius:50%;background:#fff;animation:twinkle var(--d,3s) infinite alternate}
+@keyframes twinkle{0%{opacity:0.1}100%{opacity:0.7}}
+
+/* HEADER */
+.header{position:relative;z-index:10;text-align:center;padding:2.5rem 1rem 1.5rem}
+.logo{font-family:'Syne',sans-serif;font-size:2.2rem;font-weight:800;background:linear-gradient(135deg,#7c3aed,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-1px}
+.subtitle{font-size:0.85rem;color:var(--muted);margin-top:0.3rem;letter-spacing:0.05em}
+.badge-row{display:flex;gap:0.5rem;justify-content:center;flex-wrap:wrap;margin-top:1rem}
+.badge{padding:0.25rem 0.75rem;border-radius:99px;font-size:0.75rem;font-weight:500;border:1px solid;cursor:pointer;transition:all 0.2s}
+
+/* TABS */
+.tabs{position:relative;z-index:10;display:flex;gap:0;padding:0 1rem;max-width:800px;margin:0 auto;border-bottom:1px solid var(--border)}
+.tab{flex:1;text-align:center;padding:0.75rem 0.5rem;font-size:0.8rem;font-weight:500;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;transition:all 0.2s;position:relative;bottom:-1px}
+.tab.active{color:var(--text);border-bottom:2px solid var(--accent1)}
+.tab-icon{font-size:1rem;margin-bottom:0.2rem;display:block}
+
+/* CONTENT */
+.content{position:relative;z-index:10;max-width:800px;margin:0 auto;padding:1.5rem 1rem}
+
+/* SUBJECT GRID */
+.subject-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-bottom:1.5rem}
+.subject-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.25rem;cursor:pointer;transition:all 0.25s;position:relative;overflow:hidden}
+.subject-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity 0.3s}
+.subject-card:hover::before{opacity:0.05}
+.subject-card:hover{transform:translateY(-2px);border-color:rgba(255,255,255,0.15)}
+.subject-card.mat::before{background:var(--math)}
+.subject-card.fis::before{background:var(--fisika)}
+.subject-card.kim::before{background:var(--kimia)}
+.subject-card.bio::before{background:var(--bio)}
+.subject-icon{font-size:2rem;margin-bottom:0.75rem}
+.subject-name{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:0.25rem}
+.subject-topics{font-size:0.75rem;color:var(--muted)}
+.subject-sem{display:flex;gap:0.4rem;margin-top:0.75rem;flex-wrap:wrap}
+.sem-chip{font-size:0.7rem;padding:0.15rem 0.5rem;border-radius:99px;border:1px solid}
+
+/* SEMESTER TOGGLE */
+.sem-toggle{display:flex;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:0.25rem;margin-bottom:1.5rem;width:fit-content;gap:0.25rem}
+.sem-btn{padding:0.4rem 1rem;border-radius:9px;font-size:0.8rem;font-weight:500;cursor:pointer;color:var(--muted);transition:all 0.2s;background:none;border:none}
+.sem-btn.active{background:var(--surface3);color:var(--text)}
+
+/* TOPIC LIST */
+.topic-list{display:flex;flex-direction:column;gap:0.75rem}
+.topic-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;display:flex;align-items:center;gap:1rem;cursor:pointer;transition:all 0.2s}
+.topic-item:hover{border-color:rgba(255,255,255,0.15);background:var(--surface2)}
+.topic-num{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:600;flex-shrink:0}
+.topic-info{flex:1}
+.topic-title{font-size:0.9rem;font-weight:500}
+.topic-desc{font-size:0.75rem;color:var(--muted);margin-top:0.15rem}
+.topic-arrow{color:var(--muted);font-size:0.9rem;transition:transform 0.2s}
+.topic-item:hover .topic-arrow{transform:translateX(3px)}
+.topic-sem-tag{font-size:0.65rem;padding:0.1rem 0.4rem;border-radius:99px;border:1px solid;margin-left:auto;margin-right:0.5rem;white-space:nowrap}
+
+/* DETAIL VIEW */
+.detail-view{display:none;animation:fadeIn 0.3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.back-btn{display:flex;align-items:center;gap:0.5rem;color:var(--muted);font-size:0.85rem;cursor:pointer;margin-bottom:1.5rem;background:none;border:none;padding:0;transition:color 0.2s}
+.back-btn:hover{color:var(--text)}
+.detail-header{margin-bottom:1.5rem}
+.detail-subject{font-size:0.75rem;font-weight:500;letter-spacing:0.05em;margin-bottom:0.5rem}
+.detail-title{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;line-height:1.2;margin-bottom:0.5rem}
+.detail-sub{font-size:0.8rem;color:var(--muted)}
+.section-label{font-size:0.7rem;font-weight:600;letter-spacing:0.1em;color:var(--muted);margin-bottom:0.75rem;text-transform:uppercase}
+.materi-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+.materi-box h4{font-size:0.9rem;font-weight:600;margin-bottom:0.75rem}
+.materi-box p, .materi-box li{font-size:0.85rem;color:var(--muted);line-height:1.7;margin-bottom:0.4rem}
+.materi-box ul{padding-left:1.25rem}
+.formula-box{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0.75rem 1rem;margin:0.5rem 0;font-family:monospace;font-size:0.9rem;color:var(--accent2);text-align:center}
+
+/* QUIZ */
+.quiz-container{display:flex;flex-direction:column;gap:1rem}
+.quiz-q{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem}
+.quiz-q-text{font-size:0.9rem;font-weight:500;margin-bottom:1rem;line-height:1.6}
+.quiz-options{display:flex;flex-direction:column;gap:0.5rem}
+.quiz-opt{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0.6rem 1rem;font-size:0.85rem;cursor:pointer;transition:all 0.2s;text-align:left}
+.quiz-opt:hover{border-color:rgba(255,255,255,0.2);background:var(--surface3)}
+.quiz-opt.correct{background:rgba(16,185,129,0.1);border-color:var(--accent4);color:var(--accent4)}
+.quiz-opt.wrong{background:rgba(239,68,68,0.1);border-color:#ef4444;color:#ef4444}
+.quiz-opt:disabled{cursor:default}
+.quiz-explain{font-size:0.8rem;color:var(--muted);margin-top:0.75rem;padding:0.75rem;background:var(--surface3);border-radius:8px;line-height:1.6;display:none}
+.score-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;text-align:center}
+.score-num{font-family:'Syne',sans-serif;font-size:3rem;font-weight:800;background:linear-gradient(135deg,#7c3aed,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.score-label{font-size:0.85rem;color:var(--muted);margin-top:0.25rem}
+.score-msg{font-size:1rem;font-weight:500;margin-top:1rem}
+
+/* PROGRESS */
+.progress-bar-wrap{background:var(--surface2);border-radius:99px;height:4px;margin-top:0.5rem}
+.progress-bar{height:4px;border-radius:99px;transition:width 0.5s ease}
+
+/* TIMELINE */
+.timeline{position:relative;padding-left:2rem}
+.timeline::before{content:'';position:absolute;left:0.5rem;top:0;bottom:0;width:1px;background:var(--border)}
+.tl-item{position:relative;margin-bottom:1.25rem}
+.tl-dot{position:absolute;left:-1.625rem;top:0.2rem;width:12px;height:12px;border-radius:50%;border:2px solid}
+.tl-content{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:0.75rem 1rem}
+.tl-sem{font-size:0.65rem;font-weight:600;letter-spacing:0.08em;margin-bottom:0.25rem;opacity:0.7}
+.tl-title{font-size:0.875rem;font-weight:500}
+.tl-sub{font-size:0.75rem;color:var(--muted);margin-top:0.15rem}
+
+/* CODING SECTION */
+.code-block{background:#0d1117;border:1px solid var(--border);border-radius:10px;padding:1rem;font-family:monospace;font-size:0.8rem;line-height:1.7;overflow-x:auto;position:relative;margin:0.75rem 0}
+.code-lang{position:absolute;top:0.5rem;right:0.75rem;font-size:0.65rem;color:var(--muted);font-family:'Space Grotesk',sans-serif}
+.kw{color:#ff79c6}.fn{color:#50fa7b}.str{color:#f1fa8c}.cm{color:#6272a4}.num{color:#bd93f9}.var{color:#8be9fd}
+
+/* BUTTONS */
+.btn{padding:0.6rem 1.25rem;border-radius:10px;font-size:0.85rem;font-weight:500;cursor:pointer;transition:all 0.2s;border:1px solid;font-family:'Space Grotesk',sans-serif}
+.btn-primary{background:var(--accent1);border-color:var(--accent1);color:#fff}
+.btn-primary:hover{opacity:0.85;transform:translateY(-1px)}
+.btn-secondary{background:none;border-color:var(--border);color:var(--text)}
+.btn-secondary:hover{border-color:rgba(255,255,255,0.2);background:var(--surface2)}
+
+/* RESPONSIVE */
+@media(max-width:520px){.subject-grid{grid-template-columns:1fr}.logo{font-size:1.7rem}}
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="header">
+  <div class="logo">✦ MIPA X ACADEMY</div>
+  <div class="subtitle">Buku Belajar Interaktif · Kelas X SMA · Kurikulum Merdeka</div>
+  <div class="badge-row">
+    <div class="badge" style="color:#a78bfa;border-color:#7c3aed40;background:#7c3aed15">Matematika</div>
+    <div class="badge" style="color:#67e8f9;border-color:#06b6d440;background:#06b6d415">Fisika</div>
+    <div class="badge" style="color:#6ee7b7;border-color:#10b98140;background:#10b98115">Kimia</div>
+    <div class="badge" style="color:#fcd34d;border-color:#f59e0b40;background:#f59e0b15">Biologi</div>
+  </div>
+</div>
+
+<div class="tabs" id="mainTabs">
+  <div class="tab active" onclick="switchTab('home')"><span class="tab-icon">🏠</span>Beranda</div>
+  <div class="tab" onclick="switchTab('materi')"><span class="tab-icon">📚</span>Materi</div>
+  <div class="tab" onclick="switchTab('latihan')"><span class="tab-icon">🎯</span>Latihan</div>
+  <div class="tab" onclick="switchTab('coding')"><span class="tab-icon">💻</span>Coding</div>
+</div>
+
+<div class="content">
+
+<!-- HOME TAB -->
+<div id="tab-home">
+  <div class="subject-grid">
+    <div class="subject-card mat" onclick="goToMateri('mat')">
+      <div class="subject-icon">📐</div>
+      <div class="subject-name" style="color:#a78bfa">Matematika</div>
+      <div class="subject-topics">7 topik · Sem 1 & 2</div>
+      <div class="progress-bar-wrap" style="margin-top:0.75rem"><div class="progress-bar" style="width:70%;background:#7c3aed"></div></div>
+      <div class="subject-sem">
+        <div class="sem-chip" style="color:#a78bfa;border-color:#7c3aed40">Eksponen</div>
+        <div class="sem-chip" style="color:#a78bfa;border-color:#7c3aed40">Kuadrat</div>
+        <div class="sem-chip" style="color:#a78bfa;border-color:#7c3aed40">+5 lagi</div>
+      </div>
+    </div>
+    <div class="subject-card fis" onclick="goToMateri('fis')">
+      <div class="subject-icon">⚡</div>
+      <div class="subject-name" style="color:#67e8f9">Fisika</div>
+      <div class="subject-topics">4 topik · Sem 1 & 2</div>
+      <div class="progress-bar-wrap" style="margin-top:0.75rem"><div class="progress-bar" style="width:45%;background:#06b6d4"></div></div>
+      <div class="subject-sem">
+        <div class="sem-chip" style="color:#67e8f9;border-color:#06b6d440">Hakikat Fisika</div>
+        <div class="sem-chip" style="color:#67e8f9;border-color:#06b6d440">Usaha & Energi</div>
+      </div>
+    </div>
+    <div class="subject-card kim" onclick="goToMateri('kim')">
+      <div class="subject-icon">🧪</div>
+      <div class="subject-name" style="color:#6ee7b7">Kimia</div>
+      <div class="subject-topics">5 topik · Sem 1 & 2</div>
+      <div class="progress-bar-wrap" style="margin-top:0.75rem"><div class="progress-bar" style="width:55%;background:#10b981"></div></div>
+      <div class="subject-sem">
+        <div class="sem-chip" style="color:#6ee7b7;border-color:#10b98140">Tata Nama</div>
+        <div class="sem-chip" style="color:#6ee7b7;border-color:#10b98140">Hukum Kimia</div>
+      </div>
+    </div>
+    <div class="subject-card bio" onclick="goToMateri('bio')">
+      <div class="subject-icon">🌿</div>
+      <div class="subject-name" style="color:#fcd34d">Biologi</div>
+      <div class="subject-topics">4 topik · Sem 1 & 2</div>
+      <div class="progress-bar-wrap" style="margin-top:0.75rem"><div class="progress-bar" style="width:30%;background:#f59e0b"></div></div>
+      <div class="subject-sem">
+        <div class="sem-chip" style="color:#fcd34d;border-color:#f59e0b40">Keanekaragaman</div>
+        <div class="sem-chip" style="color:#fcd34d;border-color:#f59e0b40">Virus</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.25rem;margin-bottom:1rem">
+    <div class="section-label" style="margin-bottom:1rem">Alur Semester</div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot" style="border-color:#7c3aed;background:#7c3aed"></div>
+        <div class="tl-content">
+          <div class="tl-sem" style="color:#a78bfa">SEMESTER 1</div>
+          <div class="tl-title">Matematika: Eksponen, Logaritma, Persamaan Kuadrat</div>
+          <div class="tl-sub">Fisika: Hakikat Fisika · Kimia: Kimia di sekitar kita, Kimia Hijau, Nanomaterial · Biologi: Keanekaragaman Hayati, Virus</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot" style="border-color:#06b6d4;background:#06b6d4"></div>
+        <div class="tl-content">
+          <div class="tl-sem" style="color:#67e8f9">SEMESTER 2</div>
+          <div class="tl-title">Matematika: Statistika, Barisan & Deret, SPLTV</div>
+          <div class="tl-sub">Fisika: Energi Alternatif, Usaha & Energi, Pengukuran · Kimia: Tata Nama Senyawa, Hukum Dasar Kimia · Biologi: Ekosistem, Perubahan Lingkungan</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="background:linear-gradient(135deg,#7c3aed20,#06b6d420);border:1px solid #7c3aed40;border-radius:14px;padding:1.25rem;text-align:center">
+    <div style="font-size:1.2rem;margin-bottom:0.5rem">🎯</div>
+    <div style="font-weight:600;font-size:0.95rem;margin-bottom:0.25rem">Target: Jurusan MIPA Kelas XI</div>
+    <div style="font-size:0.8rem;color:var(--muted);margin-bottom:1rem">Teknik Elektro & Informatika menunggumu!</div>
+    <button class="btn btn-primary" onclick="switchTab('latihan')">Mulai Latihan Soal</button>
+  </div>
+</div>
+
+<!-- MATERI TAB -->
+<div id="tab-materi" style="display:none">
+  <div id="materi-list">
+    <div class="sem-toggle">
+      <button class="sem-btn active" onclick="filterSem(this,'all')">Semua</button>
+      <button class="sem-btn" onclick="filterSem(this,'1')">Semester 1</button>
+      <button class="sem-btn" onclick="filterSem(this,'2')">Semester 2</button>
+    </div>
+    <div class="topic-list" id="topicList"></div>
+  </div>
+  <div id="materi-detail" class="detail-view"></div>
+</div>
+
+<!-- LATIHAN TAB -->
+<div id="tab-latihan" style="display:none">
+  <div id="quiz-home">
+    <div class="section-label" style="margin-bottom:1rem">Pilih Mata Pelajaran</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1.5rem">
+      <div class="topic-item" onclick="startQuiz('mat')" style="border-radius:12px">
+        <div class="topic-num" style="background:#7c3aed20;color:#a78bfa">📐</div>
+        <div class="topic-info"><div class="topic-title">Matematika</div><div class="topic-desc">8 soal pilihan</div></div>
+      </div>
+      <div class="topic-item" onclick="startQuiz('fis')" style="border-radius:12px">
+        <div class="topic-num" style="background:#06b6d420;color:#67e8f9">⚡</div>
+        <div class="topic-info"><div class="topic-title">Fisika</div><div class="topic-desc">8 soal pilihan</div></div>
+      </div>
+      <div class="topic-item" onclick="startQuiz('kim')" style="border-radius:12px">
+        <div class="topic-num" style="background:#10b98120;color:#6ee7b7">🧪</div>
+        <div class="topic-info"><div class="topic-title">Kimia</div><div class="topic-desc">8 soal pilihan</div></div>
+      </div>
+      <div class="topic-item" onclick="startQuiz('bio')" style="border-radius:12px">
+        <div class="topic-num" style="background:#f59e0b20;color:#fcd34d">🌿</div>
+        <div class="topic-info"><div class="topic-title">Biologi</div><div class="topic-desc">8 soal pilihan</div></div>
+      </div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem;font-size:0.8rem;color:var(--muted)">
+      💡 <strong style="color:var(--text)">Tips:</strong> Klik opsi jawaban, lalu lihat penjelasannya. Latihan rutin = nilai naik!
+    </div>
+  </div>
+  <div id="quiz-area" style="display:none"></div>
+</div>
+
+<!-- CODING TAB -->
+<div id="tab-coding" style="display:none">
+  <div class="detail-header">
+    <div class="detail-subject" style="color:#06b6d4">💻 BELAJAR CODING</div>
+    <div class="detail-title">Coding untuk Teknik Elektro & Informatika</div>
+    <div class="detail-sub">Koneksi antara MIPA dan dunia coding</div>
+  </div>
+
+  <div class="materi-box" style="border-color:#7c3aed40">
+    <h4 style="color:#a78bfa">🔢 Matematika → Python</h4>
+    <p>Eksponen yang kamu pelajari bisa langsung dikoding! Coba persamaan kuadrat:</p>
+    <div class="code-block">
+      <span class="code-lang">python</span>
+<span class="kw">import</span> math
+
+<span class="cm"># Persamaan kuadrat: ax² + bx + c = 0</span>
+<span class="kw">def</span> <span class="fn">selesaikan_kuadrat</span>(a, b, c):
+    diskriminan = b**<span class="num">2</span> - <span class="num">4</span>*a*c
+    <span class="kw">if</span> diskriminan < <span class="num">0</span>:
+        <span class="kw">return</span> <span class="str">"Tidak ada akar real"</span>
+    x1 = (-b + math.sqrt(diskriminan)) / (<span class="num">2</span>*a)
+    x2 = (-b - math.sqrt(diskriminan)) / (<span class="num">2</span>*a)
+    <span class="kw">return</span> x1, x2
+
+<span class="cm"># Contoh: x² - 5x + 6 = 0</span>
+hasil = selesaikan_kuadrat(<span class="num">1</span>, <span class="num">-5</span>, <span class="num">6</span>)
+<span class="fn">print</span>(<span class="str">f"x1 = {hasil[0]}, x2 = {hasil[1]}"</span>)
+<span class="cm"># Output: x1 = 3.0, x2 = 2.0</span>
+    </div>
+  </div>
+
+  <div class="materi-box" style="border-color:#06b6d440">
+    <h4 style="color:#67e8f9">⚡ Fisika → Kode Usaha & Energi</h4>
+    <p>Rumus Fisika yang kamu pelajari, bisa jadi program kalkulator!</p>
+    <div class="code-block">
+      <span class="code-lang">python</span>
+<span class="cm"># Kalkulator Fisika Kelas X</span>
+
+<span class="kw">def</span> <span class="fn">hitung_usaha</span>(F, s, theta_derajat):
+    <span class="kw">import</span> math
+    theta = math.radians(theta_derajat)
+    W = F * s * math.cos(theta)
+    <span class="kw">return</span> W
+
+<span class="kw">def</span> <span class="fn">energi_kinetik</span>(m, v):
+    <span class="kw">return</span> <span class="num">0.5</span> * m * v**<span class="num">2</span>
+
+<span class="kw">def</span> <span class="fn">energi_potensial</span>(m, g, h):
+    <span class="kw">return</span> m * g * h
+
+<span class="cm"># Soal: F=50N, s=10m, θ=60°</span>
+W = hitung_usaha(<span class="num">50</span>, <span class="num">10</span>, <span class="num">60</span>)
+<span class="fn">print</span>(<span class="str">f"Usaha = {W:.2f} J"</span>)  <span class="cm"># 250.00 J</span>
+
+Ek = energi_kinetik(<span class="num">5</span>, <span class="num">10</span>)
+<span class="fn">print</span>(<span class="str">f"Energi Kinetik = {Ek} J"</span>)  <span class="cm"># 250.0 J</span>
+    </div>
+  </div>
+
+  <div class="materi-box" style="border-color:#10b98140">
+    <h4 style="color:#6ee7b7">🧪 Kimia → Data Science Dasar</h4>
+    <p>Hukum Kimia bisa diverifikasi dengan kode. Ini fondasi Teknik Kimia & Informatika:</p>
+    <div class="code-block">
+      <span class="code-lang">python</span>
+<span class="cm"># Hukum Lavoisier - Kekekalan Massa</span>
+<span class="kw">def</span> <span class="fn">cek_kekekalan_massa</span>(reaktan, produk):
+    total_reaktan = <span class="fn">sum</span>(reaktan)
+    total_produk = <span class="fn">sum</span>(produk)
+    selisih = <span class="fn">abs</span>(total_reaktan - total_produk)
+    <span class="kw">if</span> selisih < <span class="num">0.001</span>:
+        <span class="kw">return</span> <span class="str">"✓ Massa terkekali!"</span>
+    <span class="kw">return</span> <span class="str">f"✗ Selisih: {selisih} gram"</span>
+
+<span class="cm"># 2H₂ + O₂ → 2H₂O</span>
+reaktan = [<span class="num">4</span>, <span class="num">32</span>]  <span class="cm"># gram H2 + O2</span>
+produk = [<span class="num">36</span>]      <span class="cm"># gram H2O</span>
+<span class="fn">print</span>(cek_kekekalan_massa(reaktan, produk))
+    </div>
+  </div>
+
+  <div class="materi-box" style="border-color:#f59e0b40">
+    <h4 style="color:#fcd34d">📊 Statistika → Analisis Data</h4>
+    <p>Statistika yang kamu pelajari adalah dasar Machine Learning dan AI!</p>
+    <div class="code-block">
+      <span class="code-lang">python</span>
+<span class="cm"># Statistika Deskriptif - Kelas X</span>
+<span class="kw">def</span> <span class="fn">analisis_data</span>(data):
+    n = <span class="fn">len</span>(data)
+    rata2 = <span class="fn">sum</span>(data) / n
+    data_sorted = <span class="fn">sorted</span>(data)
+    
+    <span class="cm"># Median</span>
+    <span class="kw">if</span> n % <span class="num">2</span> == <span class="num">0</span>:
+        median = (data_sorted[n//<span class="num">2</span>-<span class="num">1</span>] + data_sorted[n//<span class="num">2</span>]) / <span class="num">2</span>
+    <span class="kw">else</span>:
+        median = data_sorted[n//<span class="num">2</span>]
+    
+    <span class="kw">return</span> {<span class="str">"mean"</span>: rata2, <span class="str">"median"</span>: median,
+            <span class="str">"min"</span>: <span class="fn">min</span>(data), <span class="str">"max"</span>: <span class="fn">max</span>(data)}
+
+nilai = [<span class="num">75</span>, <span class="num">80</span>, <span class="num">90</span>, <span class="num">70</span>, <span class="num">85</span>, <span class="num">95</span>, <span class="num">88</span>]
+hasil = analisis_data(nilai)
+<span class="kw">for</span> k, v <span class="kw">in</span> hasil.items():
+    <span class="fn">print</span>(<span class="str">f"{k}: {v}"</span>)
+    </div>
+  </div>
+
+  <div style="background:linear-gradient(135deg,#7c3aed15,#06b6d415);border:1px solid var(--border);border-radius:12px;padding:1rem;font-size:0.8rem;line-height:1.7;color:var(--muted)">
+    🚀 <strong style="color:var(--text)">Roadmap kamu menuju Teknik:</strong><br>
+    Kelas X: Kuasai MIPA + mulai Python → Kelas XI: Lanjut ke algoritma & struktur data → Kelas XII: Persiapan SNBT + portofolio coding → Kuliah: Teknik Elektro / Informatika!
+  </div>
+</div>
+
+</div><!-- end content -->
+
+<script>
+// STARS
+const starsEl = document.getElementById('stars');
+for(let i=0;i<60;i++){
+  const s=document.createElement('div');
+  s.className='star';
+  const size=Math.random()*2+1;
+  s.style.cssText=`width:${size}px;height:${size}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${2+Math.random()*4}s;animation-delay:${Math.random()*4}s`;
+  starsEl.appendChild(s);
+}
+
+// DATA
+const topics = {
+  mat: {
+    name:'Matematika', icon:'📐', color:'#7c3aed', light:'#a78bfa', bg:'#7c3aed20',
+    items:[
+      {id:'mat1',sem:1,title:'Eksponen',desc:'Pangkat, sifat-sifat eksponen, dan persamaan eksponen',
+       materi:[
+         {h:'Pengertian Eksponen',p:'Eksponen (pangkat) adalah perkalian berulang suatu bilangan. aⁿ berarti a dikali n kali.',items:['aⁿ = a × a × a × ... (n kali)','a⁰ = 1 (untuk a ≠ 0)','a⁻ⁿ = 1/aⁿ']},
+         {h:'Sifat-Sifat Eksponen',formula:['aᵐ × aⁿ = aᵐ⁺ⁿ','aᵐ ÷ aⁿ = aᵐ⁻ⁿ','(aᵐ)ⁿ = aᵐⁿ','(ab)ⁿ = aⁿbⁿ','(a/b)ⁿ = aⁿ/bⁿ']},
+         {h:'Persamaan Eksponen',p:'Jika aˣ = aʸ maka x = y (dengan a > 0, a ≠ 1)',items:['Samakan basis, lalu samakan eksponen','Contoh: 2ˣ = 8 → 2ˣ = 2³ → x = 3']}
+       ]},
+      {id:'mat2',sem:1,title:'Persamaan Kuadrat',desc:'ax² + bx + c = 0, diskriminan, akar-akar persamaan',
+       materi:[
+         {h:'Bentuk Umum',p:'ax² + bx + c = 0, dengan a ≠ 0',items:['a = koefisien x²','b = koefisien x','c = konstanta']},
+         {h:'Cara Menyelesaikan',items:['Faktorisasi','Melengkapi kuadrat sempurna','Rumus kuadrat (abc)']},
+         {h:'Rumus ABC (Diskriminan)',formula:['x = (-b ± √(b²-4ac)) / 2a','D = b² - 4ac','D > 0: dua akar real berbeda','D = 0: dua akar real sama','D < 0: tidak ada akar real']}
+       ]},
+      {id:'mat3',sem:1,title:'Logaritma',desc:'Definisi, sifat logaritma, dan penerapannya',
+       materi:[
+         {h:'Definisi Logaritma',p:'ᵃlog b = c artinya aᶜ = b (a > 0, a ≠ 1, b > 0)',items:['log = logaritma basis 10','ln = logaritma natural (basis e)']},
+         {h:'Sifat-Sifat Logaritma',formula:['ᵃlog (m×n) = ᵃlog m + ᵃlog n','ᵃlog (m/n) = ᵃlog m - ᵃlog n','ᵃlog mⁿ = n × ᵃlog m','ᵃlog b = ᶜlog b / ᶜlog a']}
+       ]},
+      {id:'mat4',sem:2,title:'Statistika',desc:'Ukuran pemusatan dan penyebaran data tunggal & kelompok',
+       materi:[
+         {h:'Ukuran Pemusatan',items:['Mean (rata-rata): x̄ = Σx / n','Median (Me): nilai tengah setelah diurutkan','Modus (Mo): nilai yang paling sering muncul']},
+         {h:'Data Kelompok',formula:['Mean: x̄ = Σ(fi×xi) / Σfi','Median: Me = tb + ((n/2 - F) / f) × p','Modus: Mo = tb + (d1/(d1+d2)) × p']}
+       ]},
+      {id:'mat5',sem:2,title:'Representasi & Interpretasi Data',desc:'Diagram, tabel distribusi frekuensi, ogif',
+       materi:[
+         {h:'Jenis Diagram',items:['Diagram batang: membandingkan kategori','Diagram garis: menunjukkan tren','Diagram lingkaran: proporsi/persentase','Histogram: distribusi frekuensi']},
+         {h:'Tabel Distribusi Frekuensi',items:['Jangkauan: J = data maks - data min','Banyak kelas: k = 1 + 3,3 log n','Panjang kelas: p = J / k']}
+       ]},
+      {id:'mat6',sem:2,title:'Barisan & Deret',desc:'Barisan aritmatika, geometri, dan deret tak hingga',
+       materi:[
+         {h:'Barisan Aritmatika',formula:['Uₙ = a + (n-1)b','Sₙ = n/2 × (2a + (n-1)b)','a = suku pertama, b = beda']},
+         {h:'Barisan Geometri',formula:['Uₙ = a × rⁿ⁻¹','Sₙ = a(rⁿ - 1) / (r - 1) untuk r ≠ 1','S∞ = a / (1 - r) untuk |r| < 1']}
+       ]},
+      {id:'mat7',sem:2,title:'SPLTV & SPLDV',desc:'Sistem persamaan linear dua dan tiga variabel',
+       materi:[
+         {h:'SPLDV - Metode Penyelesaian',items:['Substitusi: ganti salah satu variabel','Eliminasi: hilangkan salah satu variabel','Grafik: titik potong dua garis']},
+         {h:'SPLTV',p:'Tiga persamaan dengan tiga variabel (x, y, z)',items:['Eliminasi bertahap hingga tersisa 2 variabel','Lanjutkan seperti SPLDV']}
+       ]}
+    ]
+  },
+  fis: {
+    name:'Fisika', icon:'⚡', color:'#06b6d4', light:'#67e8f9', bg:'#06b6d420',
+    items:[
+      {id:'fis1',sem:1,title:'Hakikat Ilmu Fisika',desc:'Besaran, satuan, dimensi, dan metode ilmiah',
+       materi:[
+         {h:'Besaran & Satuan',items:['Besaran pokok: panjang (m), massa (kg), waktu (s), suhu (K), arus (A), intensitas (cd), jumlah zat (mol)','Besaran turunan: kecepatan, percepatan, gaya, energi, dll.']},
+         {h:'Dimensi',formula:['[panjang] = L','[massa] = M','[waktu] = T','Kecepatan: [v] = LT⁻¹','Gaya: [F] = MLT⁻²']}
+       ]},
+      {id:'fis2',sem:2,title:'Energi Alternatif',desc:'Sumber energi terbarukan, pemanasan global, efek rumah kaca',
+       materi:[
+         {h:'Gas Rumah Kaca',items:['CO₂ (karbon dioksida) - pembakaran bahan bakar fosil','CH₄ (metana) - kotoran ternak, sawah','N₂O - pupuk kimia','CFC - mesin pendingin & AC → merusak lapisan ozon']},
+         {h:'Dampak Pemanasan Global',items:['Kenaikan suhu rata-rata bumi','Mencairnya es di kutub','Naiknya permukaan laut','Perubahan iklim ekstrem']},
+         {h:'Energi Terbarukan',items:['Energi surya (matahari)','Energi angin (turbin)','Biogas dari kotoran ternak','Energi air (PLTA)','Energi panas bumi (geothermal)']}
+       ]},
+      {id:'fis3',sem:2,title:'Usaha & Energi',desc:'W = F·s·cosθ, energi kinetik, potensial, dan mekanik',
+       materi:[
+         {h:'Usaha (W)',formula:['W = F × s × cos θ','W = kerja (Joule)','F = gaya (Newton)','s = perpindahan (meter)','θ = sudut antara gaya dan perpindahan']},
+         {h:'Energi Kinetik',formula:['Ek = ½ mv²','m = massa (kg), v = kecepatan (m/s)']},
+         {h:'Energi Potensial',formula:['Ep = mgh (gravitasi)','Ep = ½ kx² (pegas)','Em = Ek + Ep (energi mekanik)']}
+       ]},
+      {id:'fis4',sem:2,title:'Pengukuran',desc:'Jangka sorong, mikrometer sekrup, dan angka penting',
+       materi:[
+         {h:'Jangka Sorong',p:'Ketelitian: 0,1 mm (0,01 cm)',items:['Hasil = Skala Utama + (Skala Nonius × ketelitian)','Contoh: SU = 3,2 cm, SN = 5 → 3,2 + 0,05 = 3,25 cm']},
+         {h:'Mikrometer Sekrup',p:'Ketelitian: 0,01 mm',items:['Hasil = Skala Utama + (Skala Thimble × 0,01)','Ketelitian 10x lebih tinggi dari jangka sorong']},
+         {h:'Angka Penting',items:['Semua angka bukan nol adalah AP','Nol di antara angka bukan nol adalah AP','Nol di belakang koma adalah AP']}
+       ]}
+    ]
+  },
+  kim: {
+    name:'Kimia', icon:'🧪', color:'#10b981', light:'#6ee7b7', bg:'#10b98120',
+    items:[
+      {id:'kim1',sem:1,title:'Kimia di Sekitar Kita',desc:'Peran kimia, materi dan perubahannya',
+       materi:[
+         {h:'Peran Kimia',items:['Bidang kesehatan: obat, vaksin','Bidang pertanian: pupuk, pestisida','Bidang industri: plastik, tekstil, logam','Bidang pangan: pengawet, pewarna']},
+         {h:'Perubahan Materi',items:['Perubahan fisika: wujud berubah, komposisi tetap (es mencair)','Perubahan kimia: terbentuk zat baru (pembakaran, perkaratan)']}
+       ]},
+      {id:'kim2',sem:1,title:'Kimia Hijau',desc:'12 prinsip kimia hijau, keberlanjutan lingkungan',
+       materi:[
+         {h:'Prinsip Utama Kimia Hijau',items:['Mencegah limbah daripada membersihkannya','Merancang sintesis yang aman','Menggunakan bahan baku terbarukan','Efisiensi energi dalam reaksi kimia','Mengurangi penggunaan pelarut berbahaya']},
+         {h:'Contoh Penerapan',items:['Biodiesel dari minyak nabati','Cat berbasis air (water-based paint)','Kantong plastik biodegradable','Detergen ramah lingkungan']}
+       ]},
+      {id:'kim3',sem:1,title:'Nanomaterial',desc:'Nanoteknologi, sifat dan aplikasi nanomaterial',
+       materi:[
+         {h:'Pengertian',p:'Nanomaterial adalah material dengan ukuran 1-100 nanometer (1 nm = 10⁻⁹ m)',items:['Memiliki sifat berbeda dari material biasa','Luas permukaan sangat besar','Reaktivitas lebih tinggi']},
+         {h:'Aplikasi',items:['Nanomedicine: pengiriman obat tepat sasaran','Nanokomposit: material konstruksi super kuat','Sel surya efisiensi tinggi','Katalis kimia lebih efektif','Pelapisan anti-bakteri']}
+       ]},
+      {id:'kim4',sem:2,title:'Tata Nama Senyawa',desc:'Senyawa biner, poliatom, asam, basa, dan tata nama IUPAC',
+       materi:[
+         {h:'Senyawa Biner Ionik',items:['Nama kation + nama anion + akhiran -ida','Contoh: NaCl = natrium klorida','FeCl₂ = besi(II) klorida (ada angka romawi jika logam transisi)','FeCl₃ = besi(III) klorida']},
+         {h:'Senyawa Poliatom',items:['SO₄²⁻ = sulfat','NO₃⁻ = nitrat','CO₃²⁻ = karbonat','OH⁻ = hidroksida','PO₄³⁻ = fosfat','CH₃COO⁻ = asetat']},
+         {h:'Sistem Silang Muatan',p:'Tukar muatan menjadi indeks',formula:['Fe²⁺ + SO₄²⁻ → Fe₂(SO₄)₂ → FeSO₄ (sederhanakan)','Al³⁺ + O²⁻ → Al₂O₃']}
+       ]},
+      {id:'kim5',sem:2,title:'Hukum Dasar Kimia',desc:'Lavoisier, Proust, Dalton, Gay-Lussac, dan Avogadro',
+       materi:[
+         {h:'Hukum Lavoisier (Kekekalan Massa)',formula:['Massa reaktan = Massa produk','2H₂ + O₂ → 2H₂O  (4+32 = 36 gram)']},
+         {h:'Hukum Proust (Perbandingan Tetap)',p:'Senyawa murni selalu memiliki perbandingan massa unsur yang tetap',items:['H₂O selalu mengandung H:O = 1:8 (massa)','CO₂ selalu mengandung C:O = 3:8 (massa)']},
+         {h:'Hukum Dalton (Kelipatan Perbandingan)',p:'Jika dua unsur membentuk lebih dari satu senyawa, perbandingan massa salah satu unsur adalah bilangan bulat sederhana'},
+         {h:'Hukum Gay-Lussac & Avogadro',formula:['Pada P dan T sama, volume gas berbanding lurus dengan jumlah mol','V ∝ n (Hukum Avogadro)','Bilangan Avogadro: Nₐ = 6,022 × 10²³']}
+       ]}
+    ]
+  },
+  bio: {
+    name:'Biologi', icon:'🌿', color:'#f59e0b', light:'#fcd34d', bg:'#f59e0b20',
+    items:[
+      {id:'bio1',sem:1,title:'Keanekaragaman Hayati',desc:'Tingkat keanekaragaman, klasifikasi, dan pelestarian',
+       materi:[
+         {h:'Tingkat Keanekaragaman',items:['Gen: variasi dalam satu spesies (anjing berbagai ras)','Spesies: perbedaan antar spesies berbeda','Ekosistem: variasi antar ekosistem (hutan, padang rumput, laut)']},
+         {h:'Klasifikasi Makhluk Hidup',items:['Kingdom → Filum/Divisi → Kelas → Ordo → Famili → Genus → Spesies','Sistem binomial nomenklatur: Homo sapiens']},
+         {h:'Pelestarian',items:['In situ: di habitat asli (cagar alam, taman nasional)','Ex situ: di luar habitat (kebun binatang, bank gen)']}
+       ]},
+      {id:'bio2',sem:1,title:'Virus',desc:'Struktur, siklus hidup, dan peran virus',
+       materi:[
+         {h:'Ciri-Ciri Virus',items:['Bukan sel (aseluler)','Ukuran 20-300 nm','Hanya bisa bereproduksi di sel inang','Mengandung DNA atau RNA, tidak keduanya','Tidak memiliki ribosom, mitokondria']},
+         {h:'Siklus Reproduksi',items:['Siklus litik: virus menghancurkan sel inang','Siklus lisogenik: DNA virus menyatu dengan DNA inang']},
+         {h:'Peran Virus',items:['Merugikan: HIV, influenza, COVID-19, rabies, hepatitis','Menguntungkan: bakteriofag (membunuh bakteri), vaksin (virus dilemahkan)']}
+       ]},
+      {id:'bio3',sem:2,title:'Ekosistem',desc:'Komponen, interaksi, dan aliran energi dalam ekosistem',
+       materi:[
+         {h:'Komponen Ekosistem',items:['Biotik: produsen (tumbuhan), konsumen (hewan), dekomposer (jamur, bakteri)','Abiotik: air, udara, tanah, suhu, cahaya']},
+         {h:'Aliran Energi',p:'Rantai makanan: Produsen → Konsumen I → Konsumen II → Konsumen III',items:['Piramida ekologi: energi berkurang ke puncak (hanya 10% tersisa)','Jaring-jaring makanan: kumpulan rantai makanan']},
+         {h:'Daur Biogeokimia',items:['Daur karbon, nitrogen, fosfor, sulfur, dan air','Penting untuk keseimbangan ekosistem']}
+       ]},
+      {id:'bio4',sem:2,title:'Perubahan Lingkungan',desc:'Pencemaran, kerusakan, dan upaya pelestarian',
+       materi:[
+         {h:'Jenis Pencemaran',items:['Pencemaran udara: CO₂, SO₂, NOₓ (efek rumah kaca, hujan asam)','Pencemaran air: limbah industri, detergen (eutrofikasi)','Pencemaran tanah: pestisida, plastik non-biodegradable']},
+         {h:'3R untuk Lingkungan',items:['Reduce: mengurangi penggunaan','Reuse: menggunakan kembali (botol bekas = contoh Putri)','Recycle: mendaur ulang']},
+         {h:'Kerusakan Hutan',items:['Pembalakan liar: penebangan hutan tanpa izin/ilegal','Dampak: banjir, tanah longsor, hilangnya biodiversitas','Reboisasi: penanaman kembali hutan']}
+       ]}
+    ]
+  }
+};
+
+// QUIZ DATA
+const quizData = {
+  mat:[
+    {q:'Nilai dari 2⁻³ adalah...', opts:['1/8','1/6','-8','8'], ans:0, ex:'2⁻³ = 1/2³ = 1/8. Eksponen negatif berarti kebalikan (resiprokal).'},
+    {q:'Persamaan kuadrat x² - 5x + 6 = 0 memiliki akar-akar...', opts:['x=2 dan x=3','x=-2 dan x=-3','x=1 dan x=6','x=-1 dan x=-6'], ans:0, ex:'Faktorisasi: (x-2)(x-3) = 0, maka x=2 atau x=3. Cek: 2×3=6 ✓ dan 2+3=5 ✓'},
+    {q:'Jika log 2 = 0,301, maka log 8 = ...', opts:['0,903','0,602','1,204','0,301'], ans:0, ex:'log 8 = log 2³ = 3 × log 2 = 3 × 0,301 = 0,903'},
+    {q:'Rata-rata dari data: 6, 7, 8, 9, 10 adalah...', opts:['8','7','9','8,5'], ans:0, ex:'Rata-rata = (6+7+8+9+10) / 5 = 40/5 = 8'},
+    {q:'Suku ke-10 barisan aritmatika 3, 7, 11, ... adalah...', opts:['39','35','43','47'], ans:0, ex:'a=3, b=4. U₁₀ = 3 + (10-1)×4 = 3 + 36 = 39'},
+    {q:'Solusi dari sistem: 2x+y=7 dan x-y=2 adalah...', opts:['x=3, y=1','x=2, y=3','x=1, y=5','x=4, y=-1'], ans:0, ex:'Eliminasi: tambahkan kedua persamaan → 3x=9 → x=3. Substitusi: 3-y=2 → y=1'},
+    {q:'Diskriminan dari persamaan x² - 4x + 5 = 0 adalah...', opts:['-4','4','36','-6'], ans:0, ex:'D = b² - 4ac = (-4)² - 4(1)(5) = 16 - 20 = -4. D < 0 berarti tidak ada akar real.'},
+    {q:'Hasil dari ³log 27 adalah...', opts:['3','9','1/3','27'], ans:0, ex:'³log 27 = ³log 3³ = 3. Artinya: 3³ = 27 ✓'}
+  ],
+  fis:[
+    {q:'Besaran pokok dalam SI yang menyatakan jumlah zat adalah...', opts:['mol','gram','liter','kilogram'], ans:0, ex:'Mol adalah besaran pokok untuk jumlah zat dalam sistem SI. 1 mol = 6,022×10²³ partikel (bilangan Avogadro).'},
+    {q:'Gas yang menyebabkan menipisnya lapisan ozon adalah...', opts:['CFC','CO₂','CH₄','N₂O'], ans:0, ex:'CFC (Chlorofluorocarbon) dari mesin pendingin dan AC bereaksi dengan ozon (O₃) dan merusaknya.'},
+    {q:'Sebuah benda 5 kg berada di ketinggian 10 m (g=9,8 m/s²). Energi potensialnya adalah...', opts:['490 J','490 N','98 J','50 J'], ans:0, ex:'Ep = mgh = 5 × 9,8 × 10 = 490 Joule.'},
+    {q:'Usaha yang dilakukan jika gaya 20 N mendorong benda sejauh 25 m adalah...', opts:['500 J','45 J','20 J','250 J'], ans:0, ex:'W = F × s = 20 × 25 = 500 Joule (θ=0°, cos0°=1).'},
+    {q:'Ketelitian jangka sorong adalah...', opts:['0,1 mm','1 mm','0,01 mm','0,001 mm'], ans:0, ex:'Jangka sorong memiliki ketelitian 0,1 mm (atau 0,01 cm). Mikrometer sekrup lebih teliti: 0,01 mm.'},
+    {q:'Energi kinetik benda 3 kg bergerak dengan kecepatan 4 m/s adalah...', opts:['24 J','48 J','12 J','36 J'], ans:0, ex:'Ek = ½mv² = ½ × 3 × 4² = ½ × 3 × 16 = 24 Joule.'},
+    {q:'Pemanasan global disebabkan oleh meningkatnya kadar gas-gas berikut, KECUALI...', opts:['O₂','CO₂','CH₄','CFC'], ans:0, ex:'O₂ (oksigen) adalah gas normal di atmosfer dan tidak menyebabkan efek rumah kaca. CO₂, CH₄, dan CFC adalah gas rumah kaca.'},
+    {q:'Gaya 50 N menarik benda sejauh 10 m dengan sudut 60°. Usahanya adalah...', opts:['250 J','500 J','433 J','125 J'], ans:0, ex:'W = F×s×cos60° = 50×10×0,5 = 250 Joule. cos60° = ½'}
+  ],
+  kim:[
+    {q:'Nama senyawa PF₅ adalah...', opts:['Fosforus pentafluorida','Fosfor fluorida','Penta fosforus fluorida','Fosforus(V) fluorida'], ans:0, ex:'PF₅ adalah senyawa biner non-logam. P = fosforus, F = fluor → fluorida. Penta (5) untuk F. Jadi: fosforus pentafluorida.'},
+    {q:'Senyawa yang TIDAK mengandung atom karbon dari pilihan berikut adalah...', opts:['Asam sulfat (H₂SO₄)','Kalsium karbonat (CaCO₃)','Asam oksalat (C₂H₂O₄)','Karbon dioksida (CO₂)'], ans:0, ex:'H₂SO₄ tidak mengandung karbon. CaCO₃ dan C₂H₂O₄ jelas mengandung C. CO₂ juga mengandung C.'},
+    {q:'Kation dari senyawa Fe₂(SO₄)₃ adalah...', opts:['Fe³⁺','Fe²⁺','SO₄²⁻','Fe⁺'], ans:0, ex:'Dalam Fe₂(SO₄)₃: ada 2 Fe dan 3 SO₄²⁻. Total muatan SO₄ = 3×(-2) = -6. Muatan 2 Fe = +6, maka tiap Fe = +3. Jadi Fe³⁺.'},
+    {q:'Rumus kimia besi(II) sulfida adalah...', opts:['FeS','Fe₂S','FeS₂','Fe₂S₃'], ans:0, ex:'Besi(II) = Fe²⁺, Sulfida = S²⁻. Silang muatan: Fe₂S₂ → sederhanakan → FeS.'},
+    {q:'Nama senyawa Na₂SO₄ adalah...', opts:['Natrium sulfat','Dinatrium sulfat','Natrium sulfit','Natrium sulfida'], ans:0, ex:'Na = natrium, SO₄²⁻ = sulfat. Maka Na₂SO₄ = natrium sulfat (angka 2 tidak disebutkan karena Na adalah logam golongan I dengan muatan tetap +1).'},
+    {q:'Senyawa yang terbentuk dari Na⁺ dan CO₃²⁻ adalah...', opts:['Na₂CO₃','NaCO₃','Na₂(CO₃)₂','Na₃CO₃'], ans:0, ex:'Na⁺ dan CO₃²⁻. Silang muatan: Na₂CO₃. Cek: 2(+1) + (-2) = 0 ✓. Nama: natrium karbonat.'},
+    {q:'Zat produk dari reaksi Cu + 2HNO₃ → Cu(NO₃)₂ + H₂ adalah...', opts:['Cu(NO₃)₂ dan H₂','Cu dan HNO₃','Hanya Cu(NO₃)₂','Hanya H₂'], ans:0, ex:'Dalam persamaan reaksi kimia: reaktan ada di kiri tanda panah, produk ada di kanan. Jadi produknya adalah Cu(NO₃)₂ dan H₂.'},
+    {q:'Jika Sn⁴⁺ bergabung dengan O²⁻, senyawa yang terbentuk adalah...', opts:['SnO₂','Sn₂O₄','Sn₄O₂','SnO'], ans:0, ex:'Sn⁴⁺ dan O²⁻. Silang muatan: Sn₂O₄ → sederhanakan dengan FPB 2 → SnO₂. Nama: timah(IV) oksida.'}
+  ],
+  bio:[
+    {q:'Kegiatan Putri yang menggunakan botol bekas menjadi tempat minyak goreng disebut...', opts:['Reuse','Reduce','Recycle','Replace'], ans:0, ex:'Reuse = menggunakan kembali. Botol bekas yang dialihfungsikan (bukan didaur ulang menjadi bahan baru) adalah contoh reuse.'},
+    {q:'Virus berbeda dari makhluk hidup lain karena...', opts:['Tidak memiliki sel','Tidak bisa bereproduksi','Tidak memiliki materi genetik','Tidak memerlukan energi'], ans:0, ex:'Virus adalah aseluler (tidak memiliki sel). Namun tetap bisa bereproduksi (di dalam sel inang) dan memiliki materi genetik (DNA atau RNA).'},
+    {q:'Pembalakan hutan liar adalah...', opts:['Penebangan hutan tanpa izin/ilegal','Penebangan hutan untuk pertanian','Reboisasi tanpa izin','Pembakaran hutan legal'], ans:0, ex:'Pembalakan liar (illegal logging) adalah penebangan pohon secara ilegal tanpa izin yang sah dari pemerintah, merusak ekosistem hutan.'},
+    {q:'Dalam rantai makanan, yang berperan sebagai produsen adalah...', opts:['Tumbuhan hijau','Herbivora','Karnivora','Dekomposer'], ans:0, ex:'Produsen adalah organisme yang dapat membuat makanan sendiri melalui fotosintesis, yaitu tumbuhan hijau (menggunakan cahaya matahari).'},
+    {q:'Keanekaragaman hayati tingkat gen ditunjukkan oleh...', opts:['Berbagai ras anjing','Hutan hujan vs padang rumput','Harimau vs singa','Ekosistem laut vs darat'], ans:0, ex:'Keanekaragaman gen terjadi dalam satu spesies yang sama. Berbagai ras anjing (poodle, labrador, dll.) adalah variasi genetik dalam spesies Canis lupus familiaris.'},
+    {q:'Siklus litik pada virus berbeda dari siklus lisogenik karena...', opts:['Sel inang hancur di akhir siklus litik','Virus bereproduksi lebih lambat','DNA virus tidak masuk ke sel inang','Virus tidak menginfeksi sel baru'], ans:0, ex:'Siklus litik: virus bereproduksi, sel inang pecah dan hancur. Siklus lisogenik: DNA virus menyatu dengan DNA inang, sel tidak langsung hancur.'},
+    {q:'Lapisan ozon menipis akibat penggunaan...', opts:['CFC dari AC dan kulkas','CO₂ dari kendaraan','CH₄ dari ternak','SO₂ dari pabrik'], ans:0, ex:'CFC (klorofluorokarbon) dari mesin pendingin (AC, kulkas, dan hair spray) bereaksi dengan ozon di stratosfer dan merusaknya.'},
+    {q:'Pelestarian in situ berarti...', opts:['Di habitat asli','Di luar habitat asli','Di laboratorium','Di kebun binatang'], ans:0, ex:'In situ = di tempat asli/habitat alami. Contoh: cagar alam, taman nasional. Ex situ = di luar habitat alami. Contoh: kebun binatang, kebun raya.'}
+  ]
+};
+
+let currentSubject = null;
+let currentTopicId = null;
+let quizAnswered = [];
+let quizScore = 0;
+
+// RENDER TOPIC LIST
+function renderTopicList(filterSem='all'){
+  const list = document.getElementById('topicList');
+  list.innerHTML='';
+  const allSubjects = Object.values(topics);
+  allSubjects.forEach(sub => {
+    sub.items.forEach(item => {
+      if(filterSem!=='all' && String(item.sem)!==filterSem) return;
+      const div=document.createElement('div');
+      div.className='topic-item';
+      div.onclick=()=>showTopicDetail(sub,item);
+      div.innerHTML=`
+        <div class="topic-num" style="background:${sub.bg};color:${sub.light}">${sub.icon}</div>
+        <div class="topic-info">
+          <div class="topic-title">${item.title}</div>
+          <div class="topic-desc">${item.desc}</div>
+        </div>
+        <div class="topic-sem-tag" style="color:${sub.light};border-color:${sub.color}40">Sem ${item.sem}</div>
+        <div class="topic-arrow">›</div>
+      `;
+      list.appendChild(div);
+    });
+  });
+}
+
+function filterSem(btn,val){
+  document.querySelectorAll('.sem-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTopicList(val);
+}
+
+function showTopicDetail(sub,item){
+  document.getElementById('materi-list').style.display='none';
+  const det=document.getElementById('materi-detail');
+  det.style.display='block';
+  
+  let html=`<button class="back-btn" onclick="hideDetail()">‹ Kembali ke Daftar Materi</button>
+  <div class="detail-header">
+    <div class="detail-subject" style="color:${sub.light}">${sub.icon} ${sub.name.toUpperCase()} · SEMESTER ${item.sem}</div>
+    <div class="detail-title">${item.title}</div>
+    <div class="detail-sub">${item.desc}</div>
+  </div>`;
+  
+  item.materi.forEach(m => {
+    html+=`<div class="materi-box" style="border-color:${sub.color}40"><h4 style="color:${sub.light}">${m.h}</h4>`;
+    if(m.p) html+=`<p>${m.p}</p>`;
+    if(m.items) m.items.forEach(i=>html+=`<li>${i}</li>`);
+    if(m.formula){
+      m.formula.forEach(f=>html+=`<div class="formula-box">${f}</div>`);
+    }
+    html+=`</div>`;
+  });
+  
+  html+=`<button class="btn btn-primary" style="width:100%;margin-top:0.5rem" onclick="switchTab('latihan');startQuiz('${sub===topics.mat?'mat':sub===topics.fis?'fis':sub===topics.kim?'kim':'bio'}')">Latihan Soal ${sub.name} ›</button>`;
+  
+  det.innerHTML=html;
+}
+
+function hideDetail(){
+  document.getElementById('materi-list').style.display='block';
+  document.getElementById('materi-detail').style.display='none';
+}
+
+function goToMateri(subKey){
+  switchTab('materi');
+  setTimeout(()=>renderTopicList('all'),50);
+}
+
+// QUIZ
+function startQuiz(subKey){
+  document.getElementById('quiz-home').style.display='none';
+  const qa=document.getElementById('quiz-area');
+  qa.style.display='block';
+  const sub=topics[subKey];
+  const qs=quizData[subKey];
+  quizAnswered=new Array(qs.length).fill(false);
+  quizScore=0;
+  
+  let html=`<button class="back-btn" onclick="resetQuiz()">‹ Pilih Mata Pelajaran</button>
+  <div style="margin-bottom:1.25rem;display:flex;align-items:center;gap:0.75rem">
+    <span style="font-size:1.5rem">${sub.icon}</span>
+    <div><div style="font-size:0.7rem;color:${sub.light};font-weight:600;letter-spacing:0.05em">LATIHAN SOAL</div>
+    <div style="font-weight:600">${sub.name} Kelas X</div></div>
+  </div>
+  <div class="quiz-container">`;
+  
+  qs.forEach((q,i)=>{
+    html+=`<div class="quiz-q" id="qq${i}">
+      <div class="quiz-q-text"><strong style="color:${sub.light}">${i+1}.</strong> ${q.q}</div>
+      <div class="quiz-options">`;
+    q.opts.forEach((opt,oi)=>{
+      html+=`<button class="quiz-opt" onclick="answerQuiz(${i},${oi},'${subKey}')" id="opt${i}_${oi}">${String.fromCharCode(65+oi)}. ${opt}</button>`;
+    });
+    html+=`</div><div class="quiz-explain" id="ex${i}">${q.ex}</div></div>`;
+  });
+  
+  html+=`</div><div id="quiz-score" style="display:none;margin-top:1rem">
+    <div class="score-card">
+      <div class="score-num" id="scoreNum">0/${qs.length}</div>
+      <div class="score-label">Soal dijawab benar</div>
+      <div class="score-msg" id="scoreMsg"></div>
+      <button class="btn btn-primary" style="margin-top:1.25rem" onclick="startQuiz('${subKey}')">Coba Lagi</button>
+    </div>
+  </div>`;
+  
+  qa.innerHTML=html;
+}
+
+function answerQuiz(qIdx,optIdx,subKey){
+  if(quizAnswered[qIdx]) return;
+  quizAnswered[qIdx]=true;
+  const qs=quizData[subKey];
+  const correct=qs[qIdx].ans;
+  
+  for(let i=0;i<qs[qIdx].opts.length;i++){
+    const btn=document.getElementById(`opt${qIdx}_${i}`);
+    btn.disabled=true;
+    if(i===correct) btn.classList.add('correct');
+    else if(i===optIdx && optIdx!==correct) btn.classList.add('wrong');
+  }
+  
+  document.getElementById(`ex${qIdx}`).style.display='block';
+  if(optIdx===correct) quizScore++;
+  
+  if(quizAnswered.every(a=>a)){
+    document.getElementById('quiz-score').style.display='block';
+    document.getElementById('scoreNum').textContent=`${quizScore}/${qs.length}`;
+    const pct=Math.round(quizScore/qs.length*100);
+    let msg='';
+    if(pct>=90) msg='🌟 Luar biasa! Kamu siap masuk MIPA XI!';
+    else if(pct>=70) msg='💪 Bagus! Sedikit lagi sempurna!';
+    else if(pct>=50) msg='📚 Lumayan! Belajar lagi yuk~';
+    else msg='🔥 Jangan menyerah! Review materinya dulu ya!';
+    document.getElementById('scoreMsg').textContent=msg;
+  }
+}
+
+function resetQuiz(){
+  document.getElementById('quiz-home').style.display='block';
+  document.getElementById('quiz-area').style.display='none';
+}
+
+// TAB SWITCHER
+function switchTab(name){
+  ['home','materi','latihan','coding'].forEach(t=>{
+    document.getElementById(`tab-${t}`).style.display = t===name?'block':'none';
+  });
+  document.querySelectorAll('.tab').forEach((tab,i)=>{
+    tab.classList.toggle('active',['home','materi','latihan','coding'][i]===name);
+  });
+  if(name==='materi') renderTopicList('all');
+  if(name==='latihan'){document.getElementById('quiz-home').style.display='block';document.getElementById('quiz-area').style.display='none';}
+}
+
+renderTopicList('all');
+</script>
+</body>
+</html>
